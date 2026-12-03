@@ -48,17 +48,18 @@ test("explains pages without a site but keeps the defaults usable", async ({ pag
 test("saves and resets the playback defaults", async ({ page }) => {
   await open(page);
   await page.getByRole("switch", { name: "Start muted" }).click();
-  for (const [name, max] of [["saturation", "300"], ["brightness", "200"]]) {
+  for (const [name, max] of [["saturation", "300"], ["brightness", "200"], ["zoom", "300"]]) {
     await expect(page.locator("#" + name)).toHaveAttribute("max", max);
     await page.locator("#" + name).focus();
     await page.keyboard.press("End");
     await expect(page.locator(`#${name}-value`)).toHaveText(max + "%");
   }
-  expect(await saved(page)).toMatchObject({ startMuted: false, saturation: 300, brightness: 200 });
+  expect(await saved(page)).toMatchObject({ startMuted: false, saturation: 300, brightness: 200, zoom: 300 });
 
   await page.locator("#saturation-reset").click();
   await page.locator("#brightness-reset").click();
-  expect(await saved(page)).toMatchObject({ saturation: 100, brightness: 100 });
+  await page.locator("#zoom-reset").click();
+  expect(await saved(page)).toMatchObject({ saturation: 100, brightness: 100, zoom: 100 });
 });
 
 test("the theme follows the system until one is chosen", async ({ page }) => {

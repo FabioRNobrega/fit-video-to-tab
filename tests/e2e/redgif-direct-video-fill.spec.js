@@ -248,3 +248,25 @@ test("removing the RedGIF video while filled restores the iframe and provider st
   await expect(page.locator("#embed")).not.toHaveClass(/fd-reddit-frame-fill/);
   await expect(embed.locator(".RedGifsControls")).toBeVisible();
 });
+
+test("a zoomed RedGIF video follows the pointer and is restored on exit", async ({ page }) => {
+  const video = embedFrame(page).locator("#v1");
+  const before = await video.evaluate((el) => el.style.cssText);
+  await enterRedGifFill(page);
+  const { width, height } = page.viewportSize();
+  await stubIntrinsicSize(page, width, height);
+  await embedFrame(page).locator('[data-fd-role="zoom"]').fill("200");
+  const rect = () =>
+    video.evaluate((el) => ({ x: el.getBoundingClientRect().x, y: el.getBoundingClientRect().y }));
+  const start = await rect();
+
+  await dispatchPointer(page, "pointerdown", { pointerId: 1, clientX: 500, clientY: 300 });
+  await dispatchPointer(page, "pointermove", { pointerId: 1, clientX: 400, clientY: 350 });
+  const moved = await rect();
+  expect(moved.x - start.x).toBeCloseTo(-100, 0);
+  expect(moved.y - start.y).toBeCloseTo(50, 0);
+
+  await page.keyboard.press("Escape");
+  await expect(video).not.toHaveClass(/fd-redgif-video-fill/);
+  expect(await video.evaluate((el) => el.style.cssText)).toBe(before);
+});

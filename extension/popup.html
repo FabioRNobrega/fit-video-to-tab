@@ -30,15 +30,21 @@
         </label>
         <div class="slider">
           <label for="saturation">Saturation</label>
-          <output id="saturation-value" for="saturation"></output>
           <input type="range" id="saturation" min="0" max="300" step="5" />
+          <output id="saturation-value" for="saturation"></output>
           <button type="button" id="saturation-reset" aria-label="Reset saturation">Reset</button>
         </div>
         <div class="slider">
           <label for="brightness">Brightness</label>
-          <output id="brightness-value" for="brightness"></output>
           <input type="range" id="brightness" min="0" max="200" step="5" />
+          <output id="brightness-value" for="brightness"></output>
           <button type="button" id="brightness-reset" aria-label="Reset brightness">Reset</button>
+        </div>
+        <div class="slider">
+          <label for="zoom">Zoom</label>
+          <input type="range" id="zoom" min="100" max="300" step="5" />
+          <output id="zoom-value" for="zoom"></output>
+          <button type="button" id="zoom-reset" aria-label="Reset zoom">Reset</button>
         </div>
       </section>
 

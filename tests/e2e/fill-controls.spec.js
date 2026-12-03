@@ -471,3 +471,37 @@ test("detaching controls removes the ratechange listener without error", async (
 
   await expect(page.locator('[data-fd-role="speed"]')).toHaveCount(0);
 });
+
+test("the zoom bar sits at the top, scales the video and resets on its own", async ({ page }) => {
+  const video = page.locator("#v1");
+  const before = await video.getAttribute("style");
+  await enterFill(page);
+  await revealBar(page);
+  const rail = page.locator('[data-fd-role="zoom-rail"]');
+  const zoom = page.locator('[data-fd-role="zoom"]');
+  const viewport = page.viewportSize();
+
+  await expect(rail).toHaveClass(/is-visible/);
+  const box = await rail.boundingBox();
+  expect(box.x + box.width / 2).toBeCloseTo(viewport.width / 2, 0);
+  expect(box.y).toBeLessThan(20);
+  expect(box.width).toBeGreaterThan(box.height);
+  await expect(zoom).toHaveAttribute("min", "100");
+  await expect(zoom).toHaveAttribute("max", "300");
+  expect(await video.evaluate((el) => el.style.scale)).toBe("");
+
+  await page.locator('[data-fd-role="saturation"]').fill("150");
+  await zoom.fill("200");
+  await expect(page.locator('[data-fd-role="zoom-value"]')).toHaveText("200%");
+  expect((await video.boundingBox()).width).toBeCloseTo(viewport.width * 2, 0);
+
+  await page.locator('[data-fd-role="zoom-reset"]').click();
+  expect((await video.boundingBox()).width).toBeCloseTo(viewport.width, 0);
+  expect(await video.evaluate((el) => el.style.scale)).toBe("");
+  expect(await video.evaluate((el) => el.style.filter)).toBe("saturate(150%)");
+
+  await zoom.fill("200");
+  await page.keyboard.press("Escape");
+  await expect(rail).toHaveCount(0);
+  expect((await video.getAttribute("style")) || "").toBe(before || "");
+});

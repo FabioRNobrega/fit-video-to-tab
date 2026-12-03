@@ -3,6 +3,7 @@
 (function () {
   const settings = window.__fdExt.settings;
   const byId = (id) => document.getElementById(id);
+  const SLIDERS = ["saturation", "brightness", "zoom"];
   let site = null;
 
   function setSiteEnabled(name, enabled) {
@@ -12,7 +13,8 @@
 
   function showLevel(name) {
     const input = byId(name);
-    input.style.setProperty("--fill", (input.value / input.max) * 100 + "%");
+    const fill = (input.value - input.min) / (input.max - input.min);
+    input.style.setProperty("--fill", fill * 100 + "%");
     byId(name + "-value").textContent = input.value + "%";
   }
 
@@ -48,7 +50,7 @@
     byId("site-enabled").checked = !!site && !current.disabledSites.includes(site);
     byId("site-note").hidden = !!site;
     byId("start-muted").checked = current.startMuted;
-    for (const name of ["saturation", "brightness"]) {
+    for (const name of SLIDERS) {
       byId(name).value = current[name];
       showLevel(name);
     }
@@ -59,7 +61,7 @@
   byId("start-muted").addEventListener("change", (e) =>
     settings.save({ startMuted: e.target.checked })
   );
-  for (const name of ["saturation", "brightness"]) {
+  for (const name of SLIDERS) {
     byId(name).addEventListener("input", () => showLevel(name));
     byId(name).addEventListener("change", (e) => settings.save({ [name]: Number(e.target.value) }));
     byId(name + "-reset").addEventListener("click", () => settings.save({ [name]: 100 }));

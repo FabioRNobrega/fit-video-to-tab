@@ -36,6 +36,8 @@
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"><path d="M11 4v1.466a.25.25 0 0 0 .41.192l2.36-1.966a.25.25 0 0 0 0-.384l-2.36-1.966a.25.25 0 0 0-.41.192V3H5a5 5 0 0 0-4.48 7.223.5.5 0 0 0 .896-.446A4 4 0 0 1 5 4zm4.48 1.777a.5.5 0 0 0-.896.446A4 4 0 0 1 11 12H5.001v-1.466a.25.25 0 0 0-.41-.192l-2.36 1.966a.25.25 0 0 0 0 .384l2.36 1.966a.25.25 0 0 0 .41-.192V13h6a5 5 0 0 0 4.48-7.223Z"/><path d="M9 5.5a.5.5 0 0 0-.854-.354l-1.75 1.75a.5.5 0 1 0 .708.708L8 6.707V10.5a.5.5 0 0 0 1 0z"/></svg>',
     brightness:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"><path d="M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6m0 1a4 4 0 1 0 0-8 4 4 0 0 0 0 8M8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0m0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13m8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5M3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8m10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0m-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0m9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707M4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708"/></svg>',
+    zoom:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M6.5 12a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11M13 6.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0"/><path d="M10.344 11.742q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1 6.5 6.5 0 0 1-1.398 1.4z"/><path fill-rule="evenodd" d="M6.5 3a.5.5 0 0 1 .5.5V6h2.5a.5.5 0 0 1 0 1H7v2.5a.5.5 0 0 1-1 0V7H3.5a.5.5 0 0 1 0-1H6V3.5a.5.5 0 0 1 .5-.5"/></svg>',
     saturation:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M7.21.8C7.69.295 8 0 8 0q.164.544.371 1.038c.812 1.946 2.073 3.35 3.197 4.6C12.878 7.096 14 8.345 14 10a6 6 0 0 1-12 0C2 6.668 5.58 2.517 7.21.8m.413 1.021A31 31 0 0 0 5.794 3.99c-.726.95-1.436 2.008-1.96 3.07C3.304 8.133 3 9.138 3 10c0 0 2.5 1.5 5 .5s5-.5 5-.5c0-1.201-.796-2.157-2.181-3.7l-.03-.032C9.75 5.11 8.5 3.72 7.623 1.82z"/><path fill-rule="evenodd" d="M4.553 7.776c.82-1.641 1.717-2.753 2.093-3.13l.708.708c-.29.29-1.128 1.311-1.907 2.87z"/></svg>',
   };
@@ -43,7 +45,7 @@
   let styleInjected = false;
   let activeVideo = null;
   let bar = null;
-  let rails = []; // brightness (left) and saturation (right)
+  let rails = []; // brightness (left), saturation (right) and zoom (top)
   let elements = null;
   let loopMode = "none"; // "none" | "repeat" | "ab"
   let markerA = null;
@@ -210,6 +212,23 @@
       ".fd-picture-value {",
       "  line-height: 1;",
       "  white-space: nowrap;",
+      "}",
+      ".fd-rail-top {",
+      "  top: 12px;",
+      "  left: 50%;",
+      "  flex-direction: row;",
+      "  width: auto;",
+      "  min-height: 0;",
+      "  padding: 6px 10px;",
+      "  transform: translateX(-50%);",
+      "}",
+      ".fd-rail-top .fd-picture-range {",
+      "  margin: 0;",
+      "  transform: none;",
+      "}",
+      ".fd-rail-top .fd-picture-value {",
+      "  min-width: 30px;",
+      "  text-align: right;",
       "}",
       ".fd-picture-reset {",
       "  flex: 0 0 auto;",
@@ -409,16 +428,16 @@
     return el;
   }
 
-  // name is "saturation" or "brightness": it is the data-fd-role prefix and
+  // name is "saturation", "brightness" or "zoom": it is the data-fd-role prefix and
   // the FD.ICONS key of the reset button.
-  function buildPictureRail(shadow, name, side, max) {
+  function buildPictureRail(shadow, name, side, min, max) {
     const el = document.createElement("div");
     el.className = "fd-picture-rail fd-rail-" + side;
     el.setAttribute("data-fd-role", name + "-rail");
     const label = name[0].toUpperCase() + name.slice(1);
     el.innerHTML = [
       `<button type="button" class="fd-ctrl-btn fd-picture-reset" data-fd-role="${name}-reset" aria-label="Reset ${name}" title="Reset ${name}">${FD.ICONS[name]}</button>`,
-      `<input type="range" class="fd-picture-range" data-fd-role="${name}" min="0" max="${max}" step="1" aria-label="${label}" />`,
+      `<input type="range" class="fd-picture-range" data-fd-role="${name}" min="${min}" max="${max}" step="1" aria-label="${label}" />`,
       `<span class="fd-picture-value" data-fd-role="${name}-value"></span>`,
     ].join("");
     shadow.appendChild(el);
@@ -433,6 +452,15 @@
       (brightness === "100" ? "" : " brightness(" + brightness + "%)");
     elements.saturationValue.textContent = saturation + "%";
     elements.brightnessValue.textContent = brightness + "%";
+  }
+
+  // drag.js, which repositions the zoomed picture, isn't loaded in Imgur and
+  // Streamable frames.
+  function applyZoom() {
+    const zoom = elements.zoom.value;
+    activeVideo.style.scale = zoom === "100" ? "" : String(zoom / 100);
+    if (zoom === "100" && FD.centerVertically) FD.centerVertically(activeVideo);
+    elements.zoomValue.textContent = zoom + "%";
   }
 
   function attachControls(video, controls) {
@@ -456,9 +484,10 @@
     video.muted = defaults.startMuted || !navigator.userActivation.hasBeenActive;
 
     bar = buildBar(shadow);
-    const brightnessRail = buildPictureRail(shadow, "brightness", "left", 200);
-    const saturationRail = buildPictureRail(shadow, "saturation", "right", 300);
-    rails = [brightnessRail, saturationRail];
+    const brightnessRail = buildPictureRail(shadow, "brightness", "left", 0, 200);
+    const saturationRail = buildPictureRail(shadow, "saturation", "right", 0, 300);
+    const zoomRail = buildPictureRail(shadow, "zoom", "top", 100, 300);
+    rails = [brightnessRail, saturationRail, zoomRail];
     elements = {
       scrub: bar.querySelector('[data-fd-role="scrub"]'),
       timeElapsed: bar.querySelector('[data-fd-role="time-elapsed"]'),
@@ -482,6 +511,9 @@
       brightnessReset: brightnessRail.querySelector('[data-fd-role="brightness-reset"]'),
       brightness: brightnessRail.querySelector('[data-fd-role="brightness"]'),
       brightnessValue: brightnessRail.querySelector('[data-fd-role="brightness-value"]'),
+      zoomReset: zoomRail.querySelector('[data-fd-role="zoom-reset"]'),
+      zoom: zoomRail.querySelector('[data-fd-role="zoom"]'),
+      zoomValue: zoomRail.querySelector('[data-fd-role="zoom-value"]'),
     };
 
     elements.repeat.innerHTML = FD.ICONS.repeat;
@@ -498,6 +530,8 @@
     elements.saturation.value = defaults.saturation;
     elements.brightness.value = defaults.brightness;
     applyPicture();
+    elements.zoom.value = defaults.zoom;
+    applyZoom();
     syncDuration();
     refreshLoopButtons();
 
@@ -570,6 +604,10 @@
         elements.brightness.value = "100";
         applyPicture();
       },
+      onZoomResetClick: () => {
+        elements.zoom.value = "100";
+        applyZoom();
+      },
       onExitClick: () => {
         if (FD.onFillControlExit) FD.onFillControlExit(activeVideo);
         if (controls.onExit) controls.onExit();
@@ -600,6 +638,8 @@
       "click",
       controlHandlers.onBrightnessResetClick
     );
+    elements.zoom.addEventListener("input", applyZoom);
+    elements.zoomReset.addEventListener("click", controlHandlers.onZoomResetClick);
     // The exit action is caller-supplied (controls.onExit) rather than
     // hardcoded to FD.toggleFill, since fillControls.js is also reused by
     // redditFill.js's embed-iframe frame, where FD.toggleFill (fillTab.js)
@@ -651,10 +691,13 @@
       "click",
       controlHandlers.onBrightnessResetClick
     );
+    elements.zoom.removeEventListener("input", applyZoom);
+    elements.zoomReset.removeEventListener("click", controlHandlers.onZoomResetClick);
     elements.exit.removeEventListener("click", controlHandlers.onExitClick);
 
     video.loop = false;
     video.style.filter = "";
+    video.style.scale = "";
 
     bar.remove();
     bar = null;

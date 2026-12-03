@@ -59,3 +59,20 @@ test("filling a shadow-nested embed iframe neutralizes a light-DOM ancestor abov
   const overflowAfter = await wrapper.evaluate((el) => el.style.overflow);
   expect(overflowAfter).toBe("hidden");
 });
+
+test("zoom works in an embed frame without drag.js and is removed on exit", async ({ page }) => {
+  const embed = embedFrame(page);
+  const scale = () => embed.locator("#v1").evaluate((el) => el.style.scale);
+  await embed.locator("#v1").hover();
+  await embed.locator('[data-fd-role="fill"]').click();
+
+  await embed.locator('[data-fd-role="zoom"]').fill("200");
+  expect(await scale()).toBe("2");
+  await embed.locator('[data-fd-role="zoom"]').fill("100");
+  expect(await scale()).toBe("");
+
+  await embed.locator('[data-fd-role="zoom"]').fill("200");
+  await page.keyboard.press("Escape");
+  await expect(embed.locator('[data-fd-role="zoom-rail"]')).toHaveCount(0);
+  expect(await scale()).toBe("");
+});

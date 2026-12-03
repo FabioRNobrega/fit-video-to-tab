@@ -102,53 +102,14 @@
     });
   }
 
-  function currentPositionX(video) {
-    const raw = video.style.objectPosition;
-    if (!raw) return 50;
-    const parsed = parseFloat(raw);
-    return Number.isFinite(parsed) ? parsed : 50;
-  }
-
   function startDocumentDrag(event) {
     if (!active || !event.isPrimary || dragSession || eventHitsExtension(event)) return;
-    const video = active.video;
-    if (!video.videoWidth || !video.videoHeight) return;
-
-    const rect = video.getBoundingClientRect();
-    dragSession = {
-      pointerId: event.pointerId,
-      startClientX: event.clientX,
-      startPositionX: currentPositionX(video),
-      viewportWidth: rect.width,
-      viewportHeight: rect.height,
-      videoWidth: video.videoWidth,
-      videoHeight: video.videoHeight,
-      hasMoved: false,
-    };
+    dragSession = FD.beginDrag(active.video, event);
   }
 
   function moveDocumentDrag(event) {
     if (!active || !dragSession || dragSession.pointerId !== event.pointerId) return;
-    const video = active.video;
-    const deltaX = event.clientX - dragSession.startClientX;
-
-    if (!dragSession.hasMoved) {
-      if (Math.abs(deltaX) < 6) return;
-      dragSession.hasMoved = true;
-      video.classList.add("fd-dragging");
-    }
-
-    const scale = Math.max(
-      dragSession.viewportWidth / dragSession.videoWidth,
-      dragSession.viewportHeight / dragSession.videoHeight
-    );
-    const overflowX = Math.max(0, dragSession.videoWidth * scale - dragSession.viewportWidth);
-    const nextPositionX =
-      overflowX > 0
-        ? Math.min(100, Math.max(0, dragSession.startPositionX - (deltaX / overflowX) * 100))
-        : dragSession.startPositionX;
-
-    video.style.objectPosition = nextPositionX.toFixed(2) + "% 50%";
+    FD.moveDrag(active.video, dragSession, event);
   }
 
   function endDocumentDrag(event) {

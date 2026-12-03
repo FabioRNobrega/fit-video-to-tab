@@ -94,3 +94,20 @@ test("Instagram's automatic fill waits for settings and respects a disabled site
     .toBeNull();
   await expect(page.locator("#v1")).not.toHaveClass(/fd-fill-active/);
 });
+
+test("a fill starts at the saved zoom, kept within range, and never changes it", async ({ page }) => {
+  await open(page, { zoom: 150 });
+  const scale = () => page.locator("#v1").evaluate((el) => el.style.scale);
+  await enterFill(page);
+  expect(await scale()).toBe("1.5");
+  await page.locator('[data-fd-role="zoom"]').fill("250");
+  await page.keyboard.press("Escape");
+  await enterFill(page);
+  expect(await scale()).toBe("1.5");
+  expect(await page.evaluate(() => window.__store.settings.zoom)).toBe(150);
+
+  await page.keyboard.press("Escape");
+  await change(page, { zoom: 20 });
+  await enterFill(page);
+  expect(await scale()).toBe("");
+});

@@ -1,8 +1,9 @@
-// Horizontal drag-to-reposition for whichever single video is currently in
-// fill mode. Ported conceptually (not literally) from
+// Drag-to-reposition for whichever single video is currently in fill mode:
+// horizontal at 100% zoom, both axes when zoomed in (see
+// Specs/20261203142311-zoom-slider/). Ported conceptually (not literally) from
 // home/deck/Documents/Projects/video-manager's VideoFrameState.ApplyDrag +
-// VerticalVideoEditor.razor's pointer wiring, restricted to the horizontal
-// axis — see Specs/20260902121618-drag-to-reposition-fill-video/. Only ever
+// VerticalVideoEditor.razor's pointer wiring — see
+// Specs/20260902121618-drag-to-reposition-fill-video/. Only ever
 // live while a video is filled: fillTab.js calls attachDrag/detachDrag
 // symmetrically with its own enter/exit lifecycle.
 (function () {
@@ -12,7 +13,7 @@
 
   let styleInjected = false;
   let activeVideo = null;
-  let session = null; // { pointerId, startClientX, startPositionX, viewportWidth, viewportHeight, videoWidth, videoHeight, hasMoved }
+  let session = null; // see beginDrag
 
   function injectCursorStyle() {
     if (styleInjected) return;
@@ -43,29 +44,68 @@
     video.style.setProperty("cursor", value, "important");
   }
 
-  function currentPositionX(video) {
-    const raw = video.style.objectPosition;
-    if (!raw) return 50;
-    const parsed = parseFloat(raw);
-    return Number.isFinite(parsed) ? parsed : 50;
+  function currentPosition(video) {
+    const [x, y] = video.style.objectPosition.split(" ").map(parseFloat);
+    return { x: Number.isFinite(x) ? x : 50, y: Number.isFinite(y) ? y : 50 };
+  }
+
+  // With both properties equal, 0% shows the picture's left/top edge and 100%
+  // its right/bottom edge at any zoom.
+  function setPosition(video, x, y) {
+    const position = x.toFixed(2) + "% " + (y === 50 ? "50%" : y.toFixed(2) + "%");
+    video.style.objectPosition = position;
+    video.style.transformOrigin = position;
+  }
+
+  function centerVertically(video) {
+    if (video.style.objectPosition) setPosition(video, currentPosition(video).x, 50);
+  }
+
+  // Also used by redGifFill.js, which drags from the whole document. Sizes are
+  // offsetWidth/offsetHeight because getBoundingClientRect() includes the zoom.
+  function beginDrag(video, event) {
+    if (!video.videoWidth || !video.videoHeight) return null;
+    const zoom = parseFloat(video.style.scale) || 1;
+    const cover = Math.max(
+      video.offsetWidth / video.videoWidth,
+      video.offsetHeight / video.videoHeight
+    );
+    return {
+      pointerId: event.pointerId,
+      startClientX: event.clientX,
+      startClientY: event.clientY,
+      startPosition: currentPosition(video),
+      zoomed: zoom > 1,
+      overflowX: video.videoWidth * cover * zoom - video.offsetWidth,
+      overflowY: video.videoHeight * cover * zoom - video.offsetHeight,
+      hasMoved: false,
+    };
+  }
+
+  function dragAxis(start, delta, overflow) {
+    return overflow > 0 ? Math.min(100, Math.max(0, start - (delta / overflow) * 100)) : start;
+  }
+
+  function moveDrag(video, drag, event) {
+    const deltaX = event.clientX - drag.startClientX;
+    const deltaY = drag.zoomed ? event.clientY - drag.startClientY : 0;
+    if (!drag.hasMoved) {
+      if (Math.hypot(deltaX, deltaY) < DRAG_THRESHOLD) return;
+      drag.hasMoved = true;
+      video.classList.add("fd-dragging");
+    }
+    setPosition(
+      video,
+      dragAxis(drag.startPosition.x, deltaX, drag.overflowX),
+      drag.zoomed ? dragAxis(drag.startPosition.y, deltaY, drag.overflowY) : 50
+    );
   }
 
   function onPointerDown(event) {
     const video = event.currentTarget;
     if (!event.isPrimary || session) return;
-    if (!video.videoWidth || !video.videoHeight) return;
-
-    const rect = video.getBoundingClientRect();
-    session = {
-      pointerId: event.pointerId,
-      startClientX: event.clientX,
-      startPositionX: currentPositionX(video),
-      viewportWidth: rect.width,
-      viewportHeight: rect.height,
-      videoWidth: video.videoWidth,
-      videoHeight: video.videoHeight,
-      hasMoved: false,
-    };
+    session = beginDrag(video, event);
+    if (!session) return;
     try {
       video.setPointerCapture(event.pointerId);
     } catch (err) {
@@ -77,26 +117,8 @@
     const video = event.currentTarget;
     if (!session || session.pointerId !== event.pointerId) return;
 
-    const deltaX = event.clientX - session.startClientX;
-    if (!session.hasMoved) {
-      if (Math.abs(deltaX) < DRAG_THRESHOLD) return;
-      session.hasMoved = true;
-      video.classList.add("fd-dragging");
-      applyCursor(video, "grabbing");
-    }
-
-    const scale = Math.max(
-      session.viewportWidth / session.videoWidth,
-      session.viewportHeight / session.videoHeight
-    );
-    const overflowX = Math.max(0, session.videoWidth * scale - session.viewportWidth);
-
-    const newPositionX =
-      overflowX > 0
-        ? Math.min(100, Math.max(0, session.startPositionX - (deltaX / overflowX) * 100))
-        : session.startPositionX;
-
-    video.style.objectPosition = newPositionX.toFixed(2) + "% 50%";
+    moveDrag(video, session, event);
+    if (session.hasMoved) applyCursor(video, "grabbing");
   }
 
   function endSession(event) {
@@ -119,6 +141,8 @@
 
     injectCursorStyle();
     applyCursor(video, "grab");
+    // Otherwise the browser takes over vertical touch drags.
+    video.style.setProperty("touch-action", "none", "important");
     video.addEventListener("pointerdown", onPointerDown);
     video.addEventListener("pointermove", onPointerMove);
     video.addEventListener("pointerup", endSession);
@@ -137,10 +161,14 @@
     video.removeEventListener("pointerleave", endSession);
     video.classList.remove("fd-dragging");
     video.style.removeProperty("cursor");
+    video.style.removeProperty("touch-action");
     session = null;
     activeVideo = null;
   }
 
   FD.attachDrag = attachDrag;
   FD.detachDrag = detachDrag;
+  FD.beginDrag = beginDrag;
+  FD.moveDrag = moveDrag;
+  FD.centerVertically = centerVertically;
 })();

@@ -14,8 +14,8 @@
   const listeners = [];
   let loaded = false;
 
-  function clampPercent(value, max) {
-    return Number.isFinite(value) ? Math.min(max, Math.max(0, Math.round(value))) : 100;
+  function clampPercent(value, min, max) {
+    return Number.isFinite(value) ? Math.min(max, Math.max(min, Math.round(value))) : 100;
   }
 
   function normalize(raw) {
@@ -24,8 +24,9 @@
     return {
       disabledSites: [...new Set(sites.filter((s) => typeof s === "string" && s))].sort(),
       startMuted: value.startMuted !== false,
-      saturation: clampPercent(value.saturation, 300),
-      brightness: clampPercent(value.brightness, 200),
+      saturation: clampPercent(value.saturation, 0, 300),
+      brightness: clampPercent(value.brightness, 0, 200),
+      zoom: clampPercent(value.zoom, 100, 300),
       theme: THEMES.includes(value.theme) ? value.theme : "system",
     };
   }

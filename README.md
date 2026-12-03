@@ -41,7 +41,7 @@ After editing any file in `extension/`, go to `chrome://extensions` and click th
 1. Open any page with a `<video>` element (a plain HTML5 video page, youtube.com, a tweet on x.com with a video, or a Reddit video post).
 2. A small circular Fill icon appears over the video's top-left corner.
 3. Click it — the video fills the tab, cropped via `object-fit: cover`, while the browser's own chrome (tabs, address bar) stays visible. Move the pointer over the video to reveal the bottom control bar (play/pause, mute, scrub, standard repeat, A/B loop, exit); it fades out again after a couple of seconds of no movement.
-4. Drag left/right on the filled video (mouse, touch, or pen) to pan the cropped content horizontally.
+4. Drag left/right on the filled video (mouse, touch, or pen) to pan the cropped content horizontally. Use the zoom bar at the top to zoom in up to 300%, then drag in any direction.
 5. Press `Escape` or click the bar's Exit button to return to the normal in-page view — the crop resets to center and the floating Fill icon reappears for next time.
 
 ---
@@ -78,12 +78,12 @@ flowchart LR
 - Clicking "Fill" adds a `position: fixed`, viewport-sized class (`object-fit: cover`) directly to the video — it fills the tab's content area, keeping the browser's own tab/address-bar chrome visible (unlike the native Fullscreen API, which was tried and rejected — see the spec's Problem Statement for why). To reach the true viewport, and to paint above the host page's own UI (e.g. a fixed header/sidebar) instead of underneath it, any ancestor that would clip, reposition, or out-rank the video in stacking order is temporarily neutralized while filled and restored exactly on exit. Clipping overrides (`overflow`, `transform`, etc.) stop the moment they'd reach an ancestor shared by more than one video (e.g. an infinite-scroll timeline's list container), so filling one video never un-clips or repositions another; stacking overrides (`z-index`, `position`, `opacity`, etc.) keep going past that point, since they only change paint order and can't reveal another video.
 - Before it's filled, each video gets a small circular Fill icon over its top-left corner. Once filled, native `controls` are hidden and that icon hides too — a bottom control bar fades in on movement instead, with play/pause, mute, a progress scrubber with elapsed time and duration, standard repeat, A/B loop points, and Exit; it fades out again after ~2 seconds of no pointer activity (and never hides mid-scrub).
 - Exiting (via `Escape` or the bar's Exit button) restores the video's original `controls` state, every neutralized ancestor's original inline style, and brings the floating Fill icon back.
-- While filled, dragging the video left/right with a mouse, touch, or pen pans the cropped content horizontally (`object-position`), clamped so the source's edge never falls short of the viewport edge — there's never a visible gap. The crop always resets to center the next time you enter Fill on that video; it isn't remembered across a Fill/Exit cycle.
+- While filled, dragging the video left/right with a mouse, touch, or pen pans the cropped content horizontally (`object-position`), clamped so the source's edge never falls short of the viewport edge — there's never a visible gap. When zoomed in, dragging works in all directions. The crop always resets to center the next time you enter Fill on that video; it isn't remembered across a Fill/Exit cycle.
 - Some Reddit video posts embed a third-party player (RedGIFs primarily, also Imgur/Streamable) inside a cross-origin `<iframe>`, so the video isn't reachable — or fillable in place — the same way as on the rest of a page. A separate mechanism, scoped only to Reddit and those embed-provider domains, still gets the same Fill icon next to that video; clicking Fill sends the *iframe* itself to the full tab (the only way to reach the real viewport from inside a cross-origin frame). RedGIF embeds then get an extra inner-frame cleanup pass that hides RedGIF's own chrome and makes the real `<video>` fill the expanded iframe, with the extension's own controls, saturation, and horizontal drag owning the experience.
 
-- Click the extension's toolbar icon for settings: turn it off on the current site, re-enable disabled sites, choose whether videos start muted, set default saturation and brightness, and pick a theme. Settings are stored only on your device.
+- Click the extension's toolbar icon for settings: turn it off on the current site, re-enable disabled sites, choose whether videos start muted, set default saturation, brightness and zoom, and pick a theme. Settings are stored only on your device.
 
-**Current scope:** Fill (icon button + bottom control bar: play/pause, mute, scrub, standard repeat, A/B loop, exit), horizontal drag-to-reposition on the generic path, and Reddit cross-origin embed iframe fill (RedGIFs primarily, best-effort for Imgur/Streamable) sharing the same control bar locally. RedGIF embeds also support the real-video fill cleanup pass, saturation, and horizontal drag. Vertical dragging is not implemented yet.
+**Current scope:** Fill (icon button + bottom control bar: play/pause, mute, scrub, standard repeat, A/B loop, exit), horizontal drag-to-reposition on the generic path, and Reddit cross-origin embed iframe fill (RedGIFs primarily, best-effort for Imgur/Streamable) sharing the same control bar locally. RedGIF embeds also support the real-video fill cleanup pass, saturation, and horizontal drag. Filled videos can be zoomed up to 300%; vertical dragging works only while zoomed in.
 
 ---
 
@@ -109,7 +109,7 @@ It loads `extension/settings.js`, `extension/ancestorOverrides.js`, `extension/f
 | Ancestor-stop heuristic untested broadly | "Stop at the first ancestor containing more than one `<video>`" is light-DOM-only | Fixed the observed x.com case but hasn't been verified against every page structure |
 | Closed Shadow DOM videos undiscoverable | Hard browser restriction | Not something a content script can bypass |
 | Limited cross-origin iframe support | Only Reddit's known embed providers (RedGIFs, best-effort Imgur/Streamable) | Arbitrary third-party embeds on other sites aren't covered |
-| Drag-to-reposition constraints | Horizontal-only | Available on the generic path and RedGIF Reddit embeds; vertical dragging not implemented yet |
+| Drag-to-reposition constraints | Horizontal-only at 100% zoom | Available on the generic path and RedGIF Reddit embeds; vertical dragging needs zoom above 100% |
 
 ---
 

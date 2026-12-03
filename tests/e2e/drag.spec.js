@@ -231,3 +231,69 @@ test("cursor is grab while filled and idle, grabbing during an active drag", asy
   await dispatchPointer(page, "pointerup", { pointerId: 1, clientX: 400 });
   expect(await page.locator("#v1").evaluate((el) => getComputedStyle(el).cursor)).toBe("grab");
 });
+
+// Zoom: Specs/20261203142311-zoom-slider/.
+const setZoom = (page, value) => page.locator('[data-fd-role="zoom"]').fill(value);
+const videoRect = (page) =>
+  page.locator("#v1").evaluate((el) => {
+    const { left, top, right, bottom } = el.getBoundingClientRect();
+    return { left, top, right, bottom };
+  });
+
+test("a zoomed video follows the pointer in both directions and stops at its edges", async ({
+  page,
+}) => {
+  const rect = await enterFillAndGetRect(page);
+  await stubIntrinsicSize(page, rect.width, rect.height);
+  await setZoom(page, "200");
+  const start = await videoRect(page);
+
+  await dispatchPointer(page, "pointerdown", { pointerId: 1, clientX: 500, clientY: 300 });
+  await dispatchPointer(page, "pointermove", { pointerId: 1, clientX: 400, clientY: 350 });
+  const moved = await videoRect(page);
+  expect(moved.left - start.left).toBeCloseTo(-100, 0);
+  expect(moved.top - start.top).toBeCloseTo(50, 0);
+
+  await dispatchPointer(page, "pointermove", { pointerId: 1, clientX: 9999, clientY: 9999 });
+  let edge = await videoRect(page);
+  expect(edge.left).toBeCloseTo(0, 0);
+  expect(edge.top).toBeCloseTo(0, 0);
+  await dispatchPointer(page, "pointermove", { pointerId: 1, clientX: -9999, clientY: -9999 });
+  edge = await videoRect(page);
+  expect(edge.right).toBeCloseTo(rect.width, 0);
+  expect(edge.bottom).toBeCloseTo(rect.height, 0);
+});
+
+test("a zoomed wide video moves by the pointer distance, including its cropped part", async ({
+  page,
+}) => {
+  const rect = await enterFillAndGetRect(page);
+  await stubIntrinsicSize(page, rect.width * 2, rect.height);
+  await setZoom(page, "200");
+  await dispatchPointer(page, "pointerdown", { pointerId: 1, clientX: 500 });
+  await dispatchPointer(page, "pointermove", { pointerId: 1, clientX: 400 });
+
+  // Drawn 4 viewports wide, so 3 overflow.
+  expect(await objectPositionX(page)).toBeCloseTo(50 + (100 / (rect.width * 3)) * 100, 1);
+});
+
+test("returning to 100% centers vertically, keeps X and drags only sideways", async ({ page }) => {
+  const rect = await enterFillAndGetRect(page);
+  await stubIntrinsicSize(page, rect.width, rect.height * 2);
+  const position = () => page.locator("#v1").evaluate((el) => el.style.objectPosition);
+  await setZoom(page, "200");
+  await dispatchPointer(page, "pointerdown", { pointerId: 1, clientX: 500, clientY: 300 });
+  await dispatchPointer(page, "pointermove", { pointerId: 1, clientX: 400, clientY: 200 });
+  await dispatchPointer(page, "pointerup", { pointerId: 1, clientX: 400, clientY: 200 });
+  const x = await objectPositionX(page);
+  expect(x).toBeGreaterThan(50);
+  expect(await position()).not.toMatch(/ 50%$/);
+
+  await setZoom(page, "100");
+  expect(await position()).toMatch(/ 50%$/);
+  expect(await objectPositionX(page)).toBe(x);
+
+  await dispatchPointer(page, "pointerdown", { pointerId: 1, clientX: 500, clientY: 300 });
+  await dispatchPointer(page, "pointermove", { pointerId: 1, clientX: 500, clientY: 100 });
+  expect(await position()).toMatch(/ 50%$/);
+});
