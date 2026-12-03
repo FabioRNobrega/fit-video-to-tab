@@ -2,6 +2,7 @@
 const { test, expect } = require("@playwright/test");
 const path = require("path");
 const { serveRepoAtOrigin } = require("./helpers/serveRepoAtOrigin");
+const { stubChrome } = require("./helpers/stubChrome");
 
 // Reproduces the Reddit cross-origin embed regression: a <video> rendered
 // inside a cross-origin iframe (RedGIFs primarily) is invisible to the
@@ -218,4 +219,22 @@ test("embed iframe shared controls include skip buttons and saturation rail", as
   await expect(embed.locator('[data-fd-role="saturation"]')).toHaveValue("100");
   await expect(embed.locator('[data-fd-role="saturation-value"]')).toHaveText("100%");
   expect(await video.evaluate((el) => el.style.filter)).toBe("saturate(100%)");
+});
+
+test("disabling Reddit also disables the embedded player", async ({ page }) => {
+  await serveRepoAtOrigin(page, "https://www.reddit.com/**");
+  await stubChrome(page, { settings: { disabledSites: ["reddit.com"] } });
+  await page.goto("https://www.reddit.com/tests/fixtures/reddit-top.html");
+
+  const fillBtn = embedFrame(page).locator('[data-fd-role="fill"]');
+  await embedFrame(page).locator("#v1").hover();
+  await expect(fillBtn).toBeAttached();
+  await expect(fillBtn).toBeHidden();
+
+  // An embed that couldn't see the top site still can't fill the tab.
+  await embedFrame(page)
+    .locator("#v1")
+    .evaluate(() => window.top.postMessage({ type: "fd-reddit-fill", action: "enter" }, "*"));
+  await page.waitForTimeout(200);
+  await expect(page.locator("#embed")).not.toHaveClass(/fd-reddit-frame-fill/);
 });

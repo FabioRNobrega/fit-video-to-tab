@@ -157,5 +157,8 @@
     }, 80);
   };
 
-  autoFillPendingPost();
+  FD.settings.ready.then(() => {
+    if (FD.settings.isEnabledHere()) autoFillPendingPost();
+    else sessionStorage.removeItem(PENDING_KEY);
+  });
 })();

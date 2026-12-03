@@ -1,0 +1,264 @@
+/* Colors, type and radii come from Perene.SDK (Perene.UI Themes/Tokens.axaml,
+   Palette.axaml and Typography.axaml). */
+@font-face {
+  font-family: "Montserrat";
+  font-weight: 400;
+  src: url("fonts/Montserrat-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Montserrat";
+  font-weight: 600;
+  src: url("fonts/Montserrat-SemiBold.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Zilla Slab";
+  font-weight: 600;
+  src: url("fonts/ZillaSlab-SemiBold.woff2") format("woff2");
+}
+
+/* light-dark() follows color-scheme, so the theme choice only sets that. */
+:root {
+  color-scheme: light dark;
+  --background: light-dark(#efe3c6, #0d1512);
+  --surface: light-dark(#f8efd9, #141f19);
+  --elevated: light-dark(#e6d6ae, #1b2a22);
+  --border: light-dark(#d2be8d, #28352d);
+  --border-strong: light-dark(#b9a578, #3a4a40);
+  --text-strong: light-dark(#2b2418, #edeae0);
+  --text: light-dark(#4a4030, #c9d2cb);
+  --text-muted: light-dark(#6b6048, #8fa398);
+  --focus: light-dark(#755618, #e0ba76);
+  --hover-border: light-dark(#a3d3b4, #42a06b66);
+  --green: #2f7a4f;
+  --gold: #b98a2e;
+  --on-gold: #16211b;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  width: 360px;
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font: 14px/1.4 "Montserrat", sans-serif;
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+h1 {
+  flex: 1;
+  margin: 0;
+  color: var(--text-strong);
+  font: 600 18px "Zilla Slab", serif;
+}
+#version {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+main {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+}
+section,
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 7px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+h2,
+legend {
+  margin: 0 0 4px;
+  padding: 0;
+  color: var(--text-strong);
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+legend {
+  float: left;
+  margin: 5px 16px 0 0;
+}
+.note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  cursor: pointer;
+}
+[role="switch"] {
+  appearance: none;
+  width: 40px;
+  height: 20px;
+  margin: 0;
+  background: radial-gradient(circle at 10px 50%, var(--text-muted) 6px, transparent 6.5px)
+    var(--elevated);
+  background-origin: border-box;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 10px;
+  cursor: pointer;
+}
+[role="switch"]:hover {
+  border-color: var(--hover-border);
+}
+[role="switch"]:checked {
+  background: radial-gradient(circle at 30px 50%, var(--on-gold) 6px, transparent 6.5px)
+    var(--gold);
+  background-origin: border-box;
+  border-color: var(--gold);
+}
+:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 10px;
+  margin-top: 6px;
+}
+output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+input[type="range"] {
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  margin: 0;
+  background: linear-gradient(to right, var(--gold) var(--fill), var(--border-strong) var(--fill));
+  border-radius: 2px;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  background: var(--gold);
+  border-radius: 50%;
+}
+
+button {
+  min-height: 28px;
+  padding: 2px 10px;
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+button:hover {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+
+ul {
+  /* Keeps the popup under 600px. The side padding leaves room for focus rings. */
+  max-height: 64px;
+  margin: 0 -5px;
+  padding: 0 5px;
+  overflow-y: auto;
+  list-style: none;
+}
+li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0;
+}
+li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.segments {
+  display: flex;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+}
+.segments label {
+  flex: 1;
+  text-align: center;
+  cursor: pointer;
+}
+.segments input {
+  position: absolute;
+  opacity: 0;
+}
+.segments span {
+  display: block;
+  padding: 4px;
+  border-radius: 5px;
+}
+.segments input:checked + span {
+  background: var(--gold);
+  color: var(--on-gold);
+  font-weight: 600;
+}
+.segments input:focus-visible + span {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+footer {
+  padding: 8px 16px 10px;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 12px;
+  text-align: center;
+}
+footer p {
+  margin: 0;
+}
+.privacy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--text-strong);
+  font-size: 13px;
+  font-weight: 600;
+}
+.privacy svg {
+  color: var(--focus);
+}
+footer .credits {
+  margin-top: 4px;
+  font-size: 11px;
+}

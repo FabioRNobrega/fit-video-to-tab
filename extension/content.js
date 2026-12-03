@@ -60,7 +60,7 @@
   // pointer at all. Tracking raw coordinates against the rect sidesteps
   // hit-testing entirely and works regardless of what the host page has
   // stacked on top.
-  const hoverEntries = new Set(); // { video, fillBtn, setHovering }
+  const hoverEntries = new Set(); // { video, fillBtn, setHovering, syncVisibility }
 
   // Remembered so a video's hover state can be recomputed when its rect
   // changes (e.g. entering/exiting fill mode drastically resizes it)
@@ -121,7 +121,7 @@
     let isFilled = false;
 
     function syncVisibility() {
-      fillBtn.hidden = isFilled || !isHovering;
+      fillBtn.hidden = isFilled || !isHovering || !FD.settings.isEnabledHere();
     }
 
     function setFilled(filled) {
@@ -141,7 +141,7 @@
       syncVisibility();
     }
 
-    const hoverEntry = { video, fillBtn, setHovering };
+    const hoverEntry = { video, fillBtn, setHovering, syncVisibility };
     hoverEntries.add(hoverEntry);
 
     function syncPosition() {
@@ -243,9 +243,17 @@
 
   observeRoot(document.body);
 
+  // The viewer can turn this site off or on while the page is open.
+  FD.settings.onChange(() => {
+    hoverEntries.forEach((entry) => {
+      if (!FD.settings.isEnabledHere()) FD.forceExitIfActive(entry.video);
+      entry.syncVisibility();
+    });
+  });
+
   FD.fillVideo = function (video) {
     const entry = videoState.get(video);
-    if (!entry) return false;
+    if (!entry || !FD.settings.isEnabledHere()) return false;
     const controls = {
       fillBtn: entry.fillBtn,
       shadowRoot: shadow,

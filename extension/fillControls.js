@@ -34,14 +34,16 @@
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708"/></svg>',
     repeat:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"><path d="M11 4v1.466a.25.25 0 0 0 .41.192l2.36-1.966a.25.25 0 0 0 0-.384l-2.36-1.966a.25.25 0 0 0-.41.192V3H5a5 5 0 0 0-4.48 7.223.5.5 0 0 0 .896-.446A4 4 0 0 1 5 4zm4.48 1.777a.5.5 0 0 0-.896.446A4 4 0 0 1 11 12H5.001v-1.466a.25.25 0 0 0-.41-.192l-2.36 1.966a.25.25 0 0 0 0 .384l2.36 1.966a.25.25 0 0 0 .41-.192V13h6a5 5 0 0 0 4.48-7.223Z"/><path d="M9 5.5a.5.5 0 0 0-.854-.354l-1.75 1.75a.5.5 0 1 0 .708.708L8 6.707V10.5a.5.5 0 0 0 1 0z"/></svg>',
-    reset:
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M8 3a5 5 0 1 1-4.546 2.914.5.5 0 0 0-.908-.417A6 6 0 1 0 8 2z"/><path d="M8 4.466V.534a.25.25 0 0 0-.41-.192L5.23 2.308a.25.25 0 0 0 0 .384l2.36 1.966A.25.25 0 0 0 8 4.466"/></svg>',
+    brightness:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"><path d="M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6m0 1a4 4 0 1 0 0-8 4 4 0 0 0 0 8M8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0m0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13m8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5M3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8m10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0m-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0m9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707M4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708"/></svg>',
+    saturation:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M7.21.8C7.69.295 8 0 8 0q.164.544.371 1.038c.812 1.946 2.073 3.35 3.197 4.6C12.878 7.096 14 8.345 14 10a6 6 0 0 1-12 0C2 6.668 5.58 2.517 7.21.8m.413 1.021A31 31 0 0 0 5.794 3.99c-.726.95-1.436 2.008-1.96 3.07C3.304 8.133 3 9.138 3 10c0 0 2.5 1.5 5 .5s5-.5 5-.5c0-1.201-.796-2.157-2.181-3.7l-.03-.032C9.75 5.11 8.5 3.72 7.623 1.82z"/><path fill-rule="evenodd" d="M4.553 7.776c.82-1.641 1.717-2.753 2.093-3.13l.708.708c-.29.29-1.128 1.311-1.907 2.87z"/></svg>',
   };
 
   let styleInjected = false;
   let activeVideo = null;
   let bar = null;
-  let rail = null;
+  let rails = []; // brightness (left) and saturation (right)
   let elements = null;
   let loopMode = "none"; // "none" | "repeat" | "ab"
   let markerA = null;
@@ -75,6 +77,17 @@
       ".fd-controls.is-visible {",
       "  opacity: 1;",
       "  pointer-events: auto;",
+      "}",
+      ".fd-time {",
+      "  color: #fff;",
+      "  font-variant-numeric: tabular-nums;",
+      "  white-space: nowrap;",
+      "}",
+      ".fd-time-duration::before {",
+      "  content: '/ ';",
+      "}",
+      ".fd-time[hidden] {",
+      "  display: none;",
       "}",
       ".fd-scrub-wrap {",
       "  position: relative;",
@@ -156,10 +169,9 @@
       ".fd-speed option {",
       "  color: #000;",
       "}",
-      ".fd-saturation-rail {",
+      ".fd-picture-rail {",
       "  position: fixed;",
       "  top: 50%;",
-      "  right: 12px;",
       "  z-index: 2147483647;",
       "  display: flex;",
       "  flex-direction: column;",
@@ -179,21 +191,27 @@
       "  transition: opacity 0.2s ease;",
       "  box-sizing: border-box;",
       "}",
-      ".fd-saturation-rail.is-visible {",
+      ".fd-rail-left {",
+      "  left: 12px;",
+      "}",
+      ".fd-rail-right {",
+      "  right: 12px;",
+      "}",
+      ".fd-picture-rail.is-visible {",
       "  opacity: 1;",
       "  pointer-events: auto;",
       "}",
-      ".fd-saturation-range {",
+      ".fd-picture-range {",
       "  width: 140px;",
       "  margin: 56px 0;",
       "  accent-color: #fff;",
       "  transform: rotate(-90deg);",
       "}",
-      ".fd-saturation-value {",
+      ".fd-picture-value {",
       "  line-height: 1;",
       "  white-space: nowrap;",
       "}",
-      ".fd-saturation-reset {",
+      ".fd-picture-reset {",
       "  flex: 0 0 auto;",
       "}",
     ].join("\n");
@@ -207,6 +225,21 @@
       Number.isFinite(activeVideo.duration) &&
       activeVideo.duration > 0
     );
+  }
+
+  // m:ss below one hour, h:mm:ss from one hour.
+  function formatTime(seconds) {
+    const whole = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
+    const hours = Math.floor(whole / 3600);
+    const minutes = Math.floor(whole / 60) % 60;
+    const rest = String(whole % 60).padStart(2, "0");
+    return hours > 0
+      ? hours + ":" + String(minutes).padStart(2, "0") + ":" + rest
+      : minutes + ":" + rest;
+  }
+
+  function updateElapsed() {
+    elements.timeElapsed.textContent = formatTime(activeVideo.currentTime);
   }
 
   function refreshMarkerAvailability() {
@@ -295,11 +328,17 @@
     const known = durationKnown();
     elements.scrub.max = known ? activeVideo.duration : 0;
     elements.scrub.disabled = !known;
+    // Live streams have no finite duration, so only elapsed time is shown.
+    elements.timeDuration.hidden = !known;
+    elements.timeDuration.textContent = known ? formatTime(activeVideo.duration) : "";
+    if (!isDraggingScrub) elements.scrub.value = activeVideo.currentTime;
+    updateElapsed();
     refreshMarkerAvailability();
     refreshMarkerIndicators();
   }
 
   function onTimeUpdate() {
+    updateElapsed();
     if (!isDraggingScrub) elements.scrub.value = activeVideo.currentTime;
     if (loopMode === "ab" && markerB !== null && activeVideo.currentTime >= markerB) {
       activeVideo.currentTime = markerA;
@@ -308,12 +347,12 @@
 
   function showBar() {
     bar.classList.add("is-visible");
-    if (rail) rail.classList.add("is-visible");
+    rails.forEach((rail) => rail.classList.add("is-visible"));
   }
 
   function hideBar() {
     bar.classList.remove("is-visible");
-    if (rail) rail.classList.remove("is-visible");
+    rails.forEach((rail) => rail.classList.remove("is-visible"));
   }
 
   function scheduleHide() {
@@ -361,6 +400,8 @@
       '<button type="button" class="fd-ctrl-btn" data-fd-role="ab-loop" aria-label="Loop between A and B" disabled></button>',
       '<button type="button" class="fd-ctrl-btn" data-fd-role="clear-loop" aria-label="Clear loop points" disabled></button>',
       '<span class="fd-spacer"></span>',
+      '<span class="fd-time" data-fd-role="time-elapsed">0:00</span>',
+      '<span class="fd-time fd-time-duration" data-fd-role="time-duration" hidden></span>',
       '<button type="button" class="fd-ctrl-btn" data-fd-role="exit" aria-label="Exit fill mode"></button>',
       "</div>",
     ].join("");
@@ -368,17 +409,30 @@
     return el;
   }
 
-  function buildSaturationRail(shadow) {
+  // name is "saturation" or "brightness": it is the data-fd-role prefix and
+  // the FD.ICONS key of the reset button.
+  function buildPictureRail(shadow, name, side, max) {
     const el = document.createElement("div");
-    el.className = "fd-saturation-rail";
-    el.setAttribute("data-fd-role", "saturation-rail");
+    el.className = "fd-picture-rail fd-rail-" + side;
+    el.setAttribute("data-fd-role", name + "-rail");
+    const label = name[0].toUpperCase() + name.slice(1);
     el.innerHTML = [
-      '<button type="button" class="fd-ctrl-btn fd-saturation-reset" data-fd-role="saturation-reset" aria-label="Reset saturation" title="Reset saturation"></button>',
-      '<input type="range" class="fd-saturation-range" data-fd-role="saturation" min="0" max="300" step="1" value="100" aria-label="Saturation" />',
-      '<span class="fd-saturation-value" data-fd-role="saturation-value">100%</span>',
+      `<button type="button" class="fd-ctrl-btn fd-picture-reset" data-fd-role="${name}-reset" aria-label="Reset ${name}" title="Reset ${name}">${FD.ICONS[name]}</button>`,
+      `<input type="range" class="fd-picture-range" data-fd-role="${name}" min="0" max="${max}" step="1" aria-label="${label}" />`,
+      `<span class="fd-picture-value" data-fd-role="${name}-value"></span>`,
     ].join("");
     shadow.appendChild(el);
     return el;
+  }
+
+  function applyPicture() {
+    const saturation = elements.saturation.value;
+    const brightness = elements.brightness.value;
+    activeVideo.style.filter =
+      "saturate(" + saturation + "%)" +
+      (brightness === "100" ? "" : " brightness(" + brightness + "%)");
+    elements.saturationValue.textContent = saturation + "%";
+    elements.brightnessValue.textContent = brightness + "%";
   }
 
   function attachControls(video, controls) {
@@ -396,13 +450,19 @@
     markerB = null;
     isDraggingScrub = false;
     video.playbackRate = 1;
-    video.style.filter = "saturate(100%)";
-    video.muted = true;
+    // Without a user gesture on the page (Instagram's automatic fill), the
+    // browser may pause a video that gets unmuted.
+    const defaults = FD.settings.current;
+    video.muted = defaults.startMuted || !navigator.userActivation.hasBeenActive;
 
     bar = buildBar(shadow);
-    rail = buildSaturationRail(shadow);
+    const brightnessRail = buildPictureRail(shadow, "brightness", "left", 200);
+    const saturationRail = buildPictureRail(shadow, "saturation", "right", 300);
+    rails = [brightnessRail, saturationRail];
     elements = {
       scrub: bar.querySelector('[data-fd-role="scrub"]'),
+      timeElapsed: bar.querySelector('[data-fd-role="time-elapsed"]'),
+      timeDuration: bar.querySelector('[data-fd-role="time-duration"]'),
       markerAIndicator: bar.querySelector('[data-fd-role="marker-a-indicator"]'),
       markerBIndicator: bar.querySelector('[data-fd-role="marker-b-indicator"]'),
       playPause: bar.querySelector('[data-fd-role="play-pause"]'),
@@ -416,9 +476,12 @@
       abLoop: bar.querySelector('[data-fd-role="ab-loop"]'),
       clearLoop: bar.querySelector('[data-fd-role="clear-loop"]'),
       exit: bar.querySelector('[data-fd-role="exit"]'),
-      saturationReset: rail.querySelector('[data-fd-role="saturation-reset"]'),
-      saturation: rail.querySelector('[data-fd-role="saturation"]'),
-      saturationValue: rail.querySelector('[data-fd-role="saturation-value"]'),
+      saturationReset: saturationRail.querySelector('[data-fd-role="saturation-reset"]'),
+      saturation: saturationRail.querySelector('[data-fd-role="saturation"]'),
+      saturationValue: saturationRail.querySelector('[data-fd-role="saturation-value"]'),
+      brightnessReset: brightnessRail.querySelector('[data-fd-role="brightness-reset"]'),
+      brightness: brightnessRail.querySelector('[data-fd-role="brightness"]'),
+      brightnessValue: brightnessRail.querySelector('[data-fd-role="brightness-value"]'),
     };
 
     elements.repeat.innerHTML = FD.ICONS.repeat;
@@ -429,12 +492,12 @@
     elements.abLoop.innerHTML = FD.ICONS.abLoop;
     elements.clearLoop.innerHTML = FD.ICONS.clear;
     elements.exit.innerHTML = FD.ICONS.fullscreenExit;
-    elements.saturationReset.innerHTML = FD.ICONS.reset;
     updatePlayPauseIcon();
     updateMuteIcon();
     updateSpeedSelect();
-    elements.saturation.value = "100";
-    elements.saturationValue.textContent = "100%";
+    elements.saturation.value = defaults.saturation;
+    elements.brightness.value = defaults.brightness;
+    applyPicture();
     syncDuration();
     refreshLoopButtons();
 
@@ -459,10 +522,12 @@
     bar.addEventListener("mousemove", onActivity);
     bar.addEventListener("pointerenter", onActivity);
     bar.addEventListener("pointerleave", scheduleHide);
-    rail.addEventListener("pointermove", onActivity);
-    rail.addEventListener("mousemove", onActivity);
-    rail.addEventListener("pointerenter", onActivity);
-    rail.addEventListener("pointerleave", scheduleHide);
+    rails.forEach((rail) => {
+      rail.addEventListener("pointermove", onActivity);
+      rail.addEventListener("mousemove", onActivity);
+      rail.addEventListener("pointerenter", onActivity);
+      rail.addEventListener("pointerleave", scheduleHide);
+    });
 
     controlHandlers = {
       onScrubPointerDown: () => {
@@ -472,6 +537,7 @@
       },
       onScrubInput: () => {
         video.currentTime = Number(elements.scrub.value);
+        updateElapsed();
       },
       onScrubEnd: () => {
         if (!isDraggingScrub) return;
@@ -496,14 +562,13 @@
           ? Math.min(video.duration, video.currentTime + 10)
           : video.currentTime + 10;
       },
-      onSaturationInput: () => {
-        const value = elements.saturation.value;
-        video.style.filter = "saturate(" + value + "%)";
-        elements.saturationValue.textContent = value + "%";
-      },
       onSaturationResetClick: () => {
         elements.saturation.value = "100";
-        controlHandlers.onSaturationInput();
+        applyPicture();
+      },
+      onBrightnessResetClick: () => {
+        elements.brightness.value = "100";
+        applyPicture();
       },
       onExitClick: () => {
         if (FD.onFillControlExit) FD.onFillControlExit(activeVideo);
@@ -525,10 +590,15 @@
     elements.markerB.addEventListener("click", setMarkerB);
     elements.abLoop.addEventListener("click", toggleAbLoop);
     elements.clearLoop.addEventListener("click", clearLoopPoints);
-    elements.saturation.addEventListener("input", controlHandlers.onSaturationInput);
+    elements.saturation.addEventListener("input", applyPicture);
     elements.saturationReset.addEventListener(
       "click",
       controlHandlers.onSaturationResetClick
+    );
+    elements.brightness.addEventListener("input", applyPicture);
+    elements.brightnessReset.addEventListener(
+      "click",
+      controlHandlers.onBrightnessResetClick
     );
     // The exit action is caller-supplied (controls.onExit) rather than
     // hardcoded to FD.toggleFill, since fillControls.js is also reused by
@@ -557,10 +627,6 @@
     bar.removeEventListener("mousemove", onActivity);
     bar.removeEventListener("pointerenter", onActivity);
     bar.removeEventListener("pointerleave", scheduleHide);
-    rail.removeEventListener("pointermove", onActivity);
-    rail.removeEventListener("mousemove", onActivity);
-    rail.removeEventListener("pointerenter", onActivity);
-    rail.removeEventListener("pointerleave", scheduleHide);
     elements.scrub.removeEventListener("pointerdown", controlHandlers.onScrubPointerDown);
     elements.scrub.removeEventListener("input", controlHandlers.onScrubInput);
     elements.scrub.removeEventListener("pointerup", controlHandlers.onScrubEnd);
@@ -575,10 +641,15 @@
     elements.markerB.removeEventListener("click", setMarkerB);
     elements.abLoop.removeEventListener("click", toggleAbLoop);
     elements.clearLoop.removeEventListener("click", clearLoopPoints);
-    elements.saturation.removeEventListener("input", controlHandlers.onSaturationInput);
+    elements.saturation.removeEventListener("input", applyPicture);
     elements.saturationReset.removeEventListener(
       "click",
       controlHandlers.onSaturationResetClick
+    );
+    elements.brightness.removeEventListener("input", applyPicture);
+    elements.brightnessReset.removeEventListener(
+      "click",
+      controlHandlers.onBrightnessResetClick
     );
     elements.exit.removeEventListener("click", controlHandlers.onExitClick);
 
@@ -587,8 +658,8 @@
 
     bar.remove();
     bar = null;
-    rail.remove();
-    rail = null;
+    rails.forEach((rail) => rail.remove());
+    rails = [];
     elements = null;
     videoHandlers = null;
     controlHandlers = null;

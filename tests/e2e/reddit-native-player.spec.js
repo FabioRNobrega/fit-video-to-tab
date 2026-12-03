@@ -18,7 +18,7 @@ test("filling a native Reddit player hides its own control overlay", async ({ pa
   const video = page.locator("#v1");
   const fillBtn = page.locator('[data-fd-role="fill"]');
 
-  await video.hover();
+  await video.hover({ force: true }); // Reddit's overlay covers the video
   await fillBtn.click();
 
   const mediaUiDisplay = await page.evaluate(
@@ -40,7 +40,7 @@ test("dragging a filled native Reddit video repositions it instead of hitting Re
   const video = page.locator("#v1");
   const fillBtn = page.locator('[data-fd-role="fill"]');
 
-  await video.hover();
+  await video.hover({ force: true }); // Reddit's overlay covers the video
   await fillBtn.click();
 
   const rect = await video.evaluate((el) => {
@@ -72,7 +72,7 @@ test("a plain click on a filled native Reddit video does not trigger Reddit's ow
   const video = page.locator("#v1");
   const fillBtn = page.locator('[data-fd-role="fill"]');
 
-  await video.hover();
+  await video.hover({ force: true }); // Reddit's overlay covers the video
   await fillBtn.click();
 
   const rect = await video.evaluate((el) => {

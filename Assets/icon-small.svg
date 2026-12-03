@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Source of extension/icon16.png and icon24.png: the flat variant Perene.SDK uses at 24 px and below. -->
+  <rect width="128" height="128" rx="28.16" fill="#163C27"/>
+  <path d="M28 50V36a8 8 0 0 1 8-8h14M78 28h14a8 8 0 0 1 8 8v14M100 78v14a8 8 0 0 1-8 8H78M50 100H36a8 8 0 0 1-8-8V78" fill="none" stroke="#D8AC5C" stroke-width="13" stroke-linecap="round"/>
+</svg>

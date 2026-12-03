@@ -2,8 +2,9 @@
   "manifest_version": 3,
   "name": "Fit Video to Tab",
   "short_name": "Fit Video",
-  "version": "1.5.0",
+  "version": "1.7.0",
   "description": "Frame the moment. Instantly expand any video to fill your tab and cut the clutter — on YouTube, Reddit, X, and beyond.",
+  "permissions": ["storage", "activeTab"],
   "icons": {
     "16": "icon16.png",
     "32": "icon32.png",
@@ -11,6 +12,7 @@
     "128": "icon128.png"
   },
   "action": {
+    "default_popup": "popup.html",
     "default_icon": {
       "16": "icon16.png",
       "24": "icon24.png",
@@ -21,7 +23,7 @@
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["ancestorOverrides.js", "fillTab.js", "drag.js", "fillControls.js", "instagramFill.js", "content.js"],
+      "js": ["settings.js", "ancestorOverrides.js", "fillTab.js", "drag.js", "fillControls.js", "instagramFill.js", "content.js"],
       "run_at": "document_idle"
     },
     {
@@ -30,13 +32,13 @@
         "*://*.imgur.com/*",
         "*://*.streamable.com/*"
       ],
-      "js": ["ancestorOverrides.js", "fillControls.js", "redditFill.js", "redditNativeFill.js"],
+      "js": ["settings.js", "ancestorOverrides.js", "fillControls.js", "redditFill.js", "redditNativeFill.js"],
       "all_frames": true,
       "run_at": "document_idle"
     },
     {
       "matches": ["*://*.redgifs.com/*"],
-      "js": ["ancestorOverrides.js", "drag.js", "fillControls.js", "redGifFill.js", "redditFill.js"],
+      "js": ["settings.js", "ancestorOverrides.js", "drag.js", "fillControls.js", "redGifFill.js", "redditFill.js"],
       "all_frames": true,
       "run_at": "document_idle"
     },

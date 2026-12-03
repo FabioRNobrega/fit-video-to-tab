@@ -130,6 +130,11 @@
       if (!iframeEl) return;
 
       if (data.action === "enter") {
+        if (!FD.settings.isEnabledHere()) {
+          // The embed couldn't see that this site is off; reset its controls.
+          event.source.postMessage({ type: MESSAGE_TYPE, action: "exited" }, "*");
+          return;
+        }
         if (activeIframe === iframeEl) return;
         if (activeIframe) exitFrameFill();
         enterFrameFill(iframeEl);
@@ -137,6 +142,10 @@
         if (activeIframe !== iframeEl) return;
         exitFrameFill(false);
       }
+    });
+
+    FD.settings.onChange(() => {
+      if (!FD.settings.isEnabledHere()) exitFrameFill();
     });
   }
 
@@ -201,7 +210,7 @@
     // <video> element itself — see content.js's identical hoverEntries for
     // why (embed providers can render their own overlay on top of the
     // <video>, same as X/Twitter and Instagram do in the top frame).
-    const hoverEntries = new Set(); // { video, fillBtn, setHovering }
+    const hoverEntries = new Set(); // { video, fillBtn, setHovering, syncVisibility }
 
     // Remembered so a video's hover state can be recomputed when its rect
     // changes without waiting for the next actual pointer movement — see
@@ -332,7 +341,7 @@
       let isFilled = false;
 
       function syncVisibility() {
-        fillBtn.hidden = isFilled || !isHovering;
+        fillBtn.hidden = isFilled || !isHovering || !FD.settings.isEnabledHere();
       }
 
       function setFilled(filled) {
@@ -349,7 +358,7 @@
         syncVisibility();
       }
 
-      const hoverEntry = { video, fillBtn, setHovering };
+      const hoverEntry = { video, fillBtn, setHovering, syncVisibility };
       hoverEntries.add(hoverEntry);
 
       function syncPosition() {
@@ -436,5 +445,12 @@
     }
 
     observeRoot(document.body);
+
+    FD.settings.onChange(() => {
+      if (!FD.settings.isEnabledHere() && filledVideo) {
+        requestExit(filledVideo, videoState.get(filledVideo));
+      }
+      hoverEntries.forEach((entry) => entry.syncVisibility());
+    });
   }
 })();

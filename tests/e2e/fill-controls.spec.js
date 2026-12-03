@@ -72,6 +72,25 @@ test("scrubber tracks currentTime via timeupdate while not being dragged", async
   await expect(page.locator('[data-fd-role="scrub"]')).toHaveValue("42");
 });
 
+test("elapsed time and duration are shown in the control bar", async ({ page }) => {
+  await enterFill(page);
+
+  const elapsed = page.locator('[data-fd-role="time-elapsed"]');
+  const duration = page.locator('[data-fd-role="time-duration"]');
+  await expect(elapsed).toHaveText("0:00");
+  await expect(duration).toBeHidden(); // unknown until metadata loads
+
+  await stubMedia(page, 3725);
+  await expect(duration).toBeVisible();
+  await expect(duration).toHaveText("1:02:05");
+
+  await page.locator("#v1").evaluate((el) => (el.currentTime = 65.9));
+  await expect(elapsed).toHaveText("1:05");
+
+  await page.locator('[data-fd-role="scrub"]').fill("3600");
+  await expect(elapsed).toHaveText("1:00:00");
+});
+
 test("Set point A / Set point B are disabled until duration is known", async ({ page }) => {
   await enterFill(page);
 
@@ -318,6 +337,8 @@ test("speed select has the expected presets and starts at 1x", async ({ page }) 
     { role: "marker-b", label: "Set point B" },
     { role: "ab-loop", label: "Loop between A and B" },
     { role: "clear-loop", label: "Clear loop points" },
+    { role: "time-elapsed", label: null },
+    { role: "time-duration", label: null },
     { role: "exit", label: "Exit fill mode" },
   ]);
   expect(await page.locator("#v1").evaluate((el) => el.playbackRate)).toBe(1);
@@ -356,6 +377,23 @@ test("saturation rail starts at 100 percent and updates the video filter live", 
   await expect(saturation).toHaveValue("100");
   await expect(value).toHaveText("100%");
   expect(await video.evaluate((el) => el.style.filter)).toBe("saturate(100%)");
+});
+
+test("brightness rail adjusts and resets without changing saturation", async ({ page }) => {
+  await enterFill(page);
+  await revealBar(page);
+  const video = page.locator("#v1");
+  const brightness = page.locator('[data-fd-role="brightness"]');
+
+  await expect(page.locator('[data-fd-role="brightness-rail"]')).toHaveClass(/is-visible/);
+  await expect(brightness).toHaveAttribute("max", "200");
+  await page.locator('[data-fd-role="saturation"]').fill("150");
+  await brightness.fill("80");
+  await expect(page.locator('[data-fd-role="brightness-value"]')).toHaveText("80%");
+  expect(await video.evaluate((el) => el.style.filter)).toBe("saturate(150%) brightness(80%)");
+
+  await page.locator('[data-fd-role="brightness-reset"]').click();
+  expect(await video.evaluate((el) => el.style.filter)).toBe("saturate(150%)");
 });
 
 test("re-filling resets saturation and detach removes the rail and filter", async ({
