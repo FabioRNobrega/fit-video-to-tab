@@ -61,23 +61,52 @@
     if (video.style.objectPosition) setPosition(video, currentPosition(video).x, 50);
   }
 
-  // Also used by redGifFill.js, which drags from the whole document. Sizes are
-  // offsetWidth/offsetHeight because getBoundingClientRect() includes the zoom.
-  function beginDrag(video, event) {
-    if (!video.videoWidth || !video.videoHeight) return null;
+  // Where the whole picture is drawn in the viewport, including its cropped part.
+  // Sizes are offsetWidth/offsetHeight because getBoundingClientRect() includes
+  // the zoom.
+  function pictureRect(video) {
     const zoom = parseFloat(video.style.scale) || 1;
     const cover = Math.max(
       video.offsetWidth / video.videoWidth,
       video.offsetHeight / video.videoHeight
     );
+    const width = video.videoWidth * cover * zoom;
+    const height = video.videoHeight * cover * zoom;
+    const box = video.getBoundingClientRect();
+    const position = currentPosition(video);
+    return {
+      left: box.left + (position.x / 100) * (box.width - width),
+      top: box.top + (position.y / 100) * (box.height - height),
+      width,
+      height,
+    };
+  }
+
+  // Moves the crop sideways, by the `ease` share of the way, to center the point
+  // at fraction x of the picture's width. Returns how many pixels it was from there.
+  function panToward(video, x, ease) {
+    const { width } = pictureRect(video);
+    const overflow = width - video.offsetWidth;
+    if (overflow < 1) return 0;
+    const target = Math.min(100, Math.max(0, ((x * width - video.offsetWidth / 2) / overflow) * 100));
+    const position = currentPosition(video);
+    const next = position.x + (target - position.x) * ease;
+    if (Math.abs(next - position.x) >= 0.005) setPosition(video, next, position.y);
+    return (Math.abs(target - position.x) / 100) * overflow;
+  }
+
+  // Also used by redGifFill.js, which drags from the whole document.
+  function beginDrag(video, event) {
+    if (!video.videoWidth || !video.videoHeight) return null;
+    const picture = pictureRect(video);
     return {
       pointerId: event.pointerId,
       startClientX: event.clientX,
       startClientY: event.clientY,
       startPosition: currentPosition(video),
-      zoomed: zoom > 1,
-      overflowX: video.videoWidth * cover * zoom - video.offsetWidth,
-      overflowY: video.videoHeight * cover * zoom - video.offsetHeight,
+      zoomed: parseFloat(video.style.scale) > 1,
+      overflowX: picture.width - video.offsetWidth,
+      overflowY: picture.height - video.offsetHeight,
       hasMoved: false,
     };
   }
@@ -170,5 +199,7 @@
   FD.detachDrag = detachDrag;
   FD.beginDrag = beginDrag;
   FD.moveDrag = moveDrag;
+  FD.pictureRect = pictureRect;
+  FD.panToward = panToward;
   FD.centerVertically = centerVertically;
 })();

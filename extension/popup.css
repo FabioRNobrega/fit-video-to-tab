@@ -113,7 +113,7 @@ legend {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 32px;
+  min-height: 28px;
   cursor: pointer;
 }
 [role="switch"] {
@@ -189,7 +189,7 @@ button:hover {
 
 ul {
   /* Keeps the popup under 600px. The side padding leaves room for focus rings. */
-  max-height: 64px;
+  max-height: 56px;
   margin: 0 -5px;
   padding: 0 5px;
   overflow-y: auto;

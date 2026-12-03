@@ -18,7 +18,10 @@ async function stubChrome(page, { settings = {}, tabUrl = "https://www.example.c
           onChanged: { addListener: (fn) => listeners.push(fn) },
         },
         tabs: { query: async () => [{ url: tabUrl }] },
-        runtime: { getManifest: () => ({ version: "9.9.9" }) },
+        runtime: {
+          getManifest: () => ({ version: "9.9.9" }),
+          getURL: (file) => "/extension/" + file,
+        },
       };
     },
     { settings, tabUrl }

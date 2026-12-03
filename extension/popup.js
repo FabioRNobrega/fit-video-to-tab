@@ -50,6 +50,7 @@
     byId("site-enabled").checked = !!site && !current.disabledSites.includes(site);
     byId("site-note").hidden = !!site;
     byId("start-muted").checked = current.startMuted;
+    byId("show-follow-box").checked = current.showFollowBox;
     for (const name of SLIDERS) {
       byId(name).value = current[name];
       showLevel(name);
@@ -60,6 +61,9 @@
   byId("site-enabled").addEventListener("change", (e) => setSiteEnabled(site, e.target.checked));
   byId("start-muted").addEventListener("change", (e) =>
     settings.save({ startMuted: e.target.checked })
+  );
+  byId("show-follow-box").addEventListener("change", (e) =>
+    settings.save({ showFollowBox: e.target.checked })
   );
   for (const name of SLIDERS) {
     byId(name).addEventListener("input", () => showLevel(name));

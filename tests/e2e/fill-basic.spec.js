@@ -124,13 +124,13 @@ test("control bar (Play/Pause, Mute) is absent until filled, then present", asyn
   await expect(muteBtn).toBeHidden();
 });
 
-test("video is muted by default on entering fill mode", async ({ page }) => {
+test("video has sound by default on entering fill mode", async ({ page }) => {
   const video = page.locator("#v1");
   const fillBtn = page.locator('[data-fd-role="fill"]');
 
   await video.hover();
   await fillBtn.click();
-  expect(await video.evaluate((el) => el.muted)).toBe(true);
+  expect(await video.evaluate((el) => el.muted)).toBe(false);
 });
 
 test("Mute button toggles video.muted and updates its label", async ({ page }) => {
@@ -140,7 +140,7 @@ test("Mute button toggles video.muted and updates its label", async ({ page }) =
 
   await video.hover();
   await fillBtn.click();
-  expect(await video.evaluate((el) => el.muted)).toBe(true); // muted by default
+  expect(await video.evaluate((el) => el.muted)).toBe(false); // sound on by default
 
   // The bar is hidden (pointer-events: none) until the pointer moves over
   // it, per FR9 — reveal it first or the click hit-tests through to the
@@ -148,12 +148,12 @@ test("Mute button toggles video.muted and updates its label", async ({ page }) =
   await video.dispatchEvent("mousemove");
 
   await muteBtn.click();
-  expect(await video.evaluate((el) => el.muted)).toBe(false);
-  await expect(muteBtn).toHaveText("🔊");
-
-  await muteBtn.click();
   expect(await video.evaluate((el) => el.muted)).toBe(true);
   await expect(muteBtn).toHaveText("🔇");
+
+  await muteBtn.click();
+  expect(await video.evaluate((el) => el.muted)).toBe(false);
+  await expect(muteBtn).toHaveText("🔊");
 });
 
 test("Play/Pause button calls video.play()/pause() and its icon follows real play/pause events", async ({

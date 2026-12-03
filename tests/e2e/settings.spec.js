@@ -54,9 +54,9 @@ test("disabling the site exits the current fill", async ({ page }) => {
 });
 
 test("a fill starts from the saved defaults and never changes them", async ({ page }) => {
-  await open(page, { startMuted: false, saturation: 130, brightness: 120 });
+  await open(page, { startMuted: true, saturation: 130, brightness: 120 });
   await enterFill(page);
-  expect(await page.locator("#v1").evaluate((el) => el.muted)).toBe(false);
+  expect(await page.locator("#v1").evaluate((el) => el.muted)).toBe(true);
   expect(await filter(page)).toBe("saturate(130%) brightness(120%)");
 
   await page.locator('[data-fd-role="brightness"]').fill("50");

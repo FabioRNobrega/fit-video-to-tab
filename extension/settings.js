@@ -23,10 +23,12 @@
     const sites = Array.isArray(value.disabledSites) ? value.disabledSites : [];
     return {
       disabledSites: [...new Set(sites.filter((s) => typeof s === "string" && s))].sort(),
-      startMuted: value.startMuted !== false,
+      startMuted: value.startMuted === true,
       saturation: clampPercent(value.saturation, 0, 300),
       brightness: clampPercent(value.brightness, 0, 200),
       zoom: clampPercent(value.zoom, 100, 300),
+      showFollowBox: value.showFollowBox === true,
+      hideFollowHelp: value.hideFollowHelp === true,
       theme: THEMES.includes(value.theme) ? value.theme : "system",
     };
   }

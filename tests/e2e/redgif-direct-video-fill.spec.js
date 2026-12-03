@@ -270,3 +270,37 @@ test("a zoomed RedGIF video follows the pointer and is restored on exit", async 
   await expect(video).not.toHaveClass(/fd-redgif-video-fill/);
   expect(await video.evaluate((el) => el.style.cssText)).toBe(before);
 });
+
+test("with Follow Area on, dragging a RedGIF video draws a square instead of panning", async ({
+  page,
+}) => {
+  const embed = embedFrame(page);
+  await enterRedGifFill(page);
+  // Only the drawing matters here, not the help or the face detection.
+  await embed.locator("#v1").evaluate(() => {
+    window.__fdExt.showFollowHelp = async () => true;
+    window.__fdExt.loadFaceDetector = async () => {};
+  });
+  await embed.locator('[data-fd-role="follow-area"]').evaluate((el) => el.click());
+  await expect(embed.locator('[data-fd-role="follow-area"]')).toHaveAttribute("aria-pressed", "true");
+  await stubIntrinsicSize(page, 2000, 500);
+
+  await embed.locator("#v1").evaluate((el) => {
+    for (const [type, at] of /** @type {[string, number][]} */ ([["pointerdown", 200], ["pointermove", 300]])) {
+      el.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          clientX: at,
+          clientY: at,
+          pointerId: 1,
+          isPrimary: true,
+        })
+      );
+    }
+  });
+  await expect(embed.locator('[data-fd-role="follow-box"]')).toHaveAttribute(
+    "data-state",
+    "drawing"
+  );
+  expect(await embed.locator("#v1").evaluate((el) => el.style.objectPosition)).toMatch(/^50%/);
+});

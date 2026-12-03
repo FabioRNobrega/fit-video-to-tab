@@ -34,6 +34,8 @@
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708"/></svg>',
     repeat:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"><path d="M11 4v1.466a.25.25 0 0 0 .41.192l2.36-1.966a.25.25 0 0 0 0-.384l-2.36-1.966a.25.25 0 0 0-.41.192V3H5a5 5 0 0 0-4.48 7.223.5.5 0 0 0 .896-.446A4 4 0 0 1 5 4zm4.48 1.777a.5.5 0 0 0-.896.446A4 4 0 0 1 11 12H5.001v-1.466a.25.25 0 0 0-.41-.192l-2.36 1.966a.25.25 0 0 0 0 .384l2.36 1.966a.25.25 0 0 0 .41-.192V13h6a5 5 0 0 0 4.48-7.223Z"/><path d="M9 5.5a.5.5 0 0 0-.854-.354l-1.75 1.75a.5.5 0 1 0 .708.708L8 6.707V10.5a.5.5 0 0 0 1 0z"/></svg>',
+    followArea:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"><path d="M1.5 1a.5.5 0 0 0-.5.5v3a.5.5 0 0 1-1 0v-3A1.5 1.5 0 0 1 1.5 0h3a.5.5 0 0 1 0 1zM11 .5a.5.5 0 0 1 .5-.5h3A1.5 1.5 0 0 1 16 1.5v3a.5.5 0 0 1-1 0v-3a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 1-.5-.5M.5 11a.5.5 0 0 1 .5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 1 0 1h-3A1.5 1.5 0 0 1 0 14.5v-3a.5.5 0 0 1 .5-.5m15 0a.5.5 0 0 1 .5.5v3a1.5 1.5 0 0 1-1.5 1.5h-3a.5.5 0 0 1 0-1h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 1 .5-.5"/><path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm8-9a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg>',
     brightness:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"><path d="M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6m0 1a4 4 0 1 0 0-8 4 4 0 0 0 0 8M8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0m0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13m8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5M3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8m10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0m-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0m9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707M4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708"/></svg>',
     zoom:
@@ -150,6 +152,9 @@
       "  opacity: 0.35;",
       "  cursor: default;",
       "  pointer-events: none;",
+      "}",
+      ".fd-ctrl-btn[hidden] {",
+      "  display: none;",
       "}",
       ".fd-ctrl-btn svg {",
       "  width: 16px;",
@@ -339,6 +344,16 @@
     elements.mute.textContent = activeVideo.muted ? "🔇" : "🔊";
   }
 
+  function updateFollowArea(on) {
+    elements.followArea.classList.toggle("is-active", on);
+    elements.followArea.setAttribute("aria-pressed", String(on));
+    elements.followArea.title = on ? "Disable Face Tracking" : "Enable Face Tracking";
+  }
+
+  function toggleFollowArea() {
+    FD.setFollowing(elements.followArea.getAttribute("aria-pressed") !== "true");
+  }
+
   function updateSpeedSelect() {
     elements.speed.value = String(activeVideo.playbackRate);
   }
@@ -418,6 +433,7 @@
       '<button type="button" class="fd-ctrl-btn" data-fd-role="marker-b" aria-label="Set point B" disabled></button>',
       '<button type="button" class="fd-ctrl-btn" data-fd-role="ab-loop" aria-label="Loop between A and B" disabled></button>',
       '<button type="button" class="fd-ctrl-btn" data-fd-role="clear-loop" aria-label="Clear loop points" disabled></button>',
+      '<button type="button" class="fd-ctrl-btn" data-fd-role="follow-area" aria-label="Follow Area" title="Enable Face Tracking" aria-pressed="false" hidden></button>',
       '<span class="fd-spacer"></span>',
       '<span class="fd-time" data-fd-role="time-elapsed">0:00</span>',
       '<span class="fd-time fd-time-duration" data-fd-role="time-duration" hidden></span>',
@@ -483,6 +499,9 @@
     const defaults = FD.settings.current;
     video.muted = defaults.startMuted || !navigator.userActivation.hasBeenActive;
 
+    // Not loaded in Imgur and Streamable frames, which can't pan the video. It
+    // goes first so the bar is drawn above its square.
+    if (FD.attachFollow) FD.attachFollow(video, shadow, updateFollowArea);
     bar = buildBar(shadow);
     const brightnessRail = buildPictureRail(shadow, "brightness", "left", 0, 200);
     const saturationRail = buildPictureRail(shadow, "saturation", "right", 0, 300);
@@ -504,6 +523,7 @@
       markerB: bar.querySelector('[data-fd-role="marker-b"]'),
       abLoop: bar.querySelector('[data-fd-role="ab-loop"]'),
       clearLoop: bar.querySelector('[data-fd-role="clear-loop"]'),
+      followArea: bar.querySelector('[data-fd-role="follow-area"]'),
       exit: bar.querySelector('[data-fd-role="exit"]'),
       saturationReset: saturationRail.querySelector('[data-fd-role="saturation-reset"]'),
       saturation: saturationRail.querySelector('[data-fd-role="saturation"]'),
@@ -523,6 +543,8 @@
     elements.markerB.innerHTML = FD.ICONS.markerB;
     elements.abLoop.innerHTML = FD.ICONS.abLoop;
     elements.clearLoop.innerHTML = FD.ICONS.clear;
+    elements.followArea.innerHTML = FD.ICONS.followArea;
+    elements.followArea.hidden = !FD.attachFollow;
     elements.exit.innerHTML = FD.ICONS.fullscreenExit;
     updatePlayPauseIcon();
     updateMuteIcon();
@@ -628,6 +650,7 @@
     elements.markerB.addEventListener("click", setMarkerB);
     elements.abLoop.addEventListener("click", toggleAbLoop);
     elements.clearLoop.addEventListener("click", clearLoopPoints);
+    elements.followArea.addEventListener("click", toggleFollowArea);
     elements.saturation.addEventListener("input", applyPicture);
     elements.saturationReset.addEventListener(
       "click",
@@ -652,6 +675,7 @@
 
     clearTimeout(hideTimer);
     hideTimer = null;
+    if (FD.detachFollow) FD.detachFollow();
 
     video.removeEventListener("play", videoHandlers.onPlayPause);
     video.removeEventListener("pause", videoHandlers.onPlayPause);
@@ -681,6 +705,7 @@
     elements.markerB.removeEventListener("click", setMarkerB);
     elements.abLoop.removeEventListener("click", toggleAbLoop);
     elements.clearLoop.removeEventListener("click", clearLoopPoints);
+    elements.followArea.removeEventListener("click", toggleFollowArea);
     elements.saturation.removeEventListener("input", applyPicture);
     elements.saturationReset.removeEventListener(
       "click",

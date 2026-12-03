@@ -54,7 +54,7 @@ test("saves and resets the playback defaults", async ({ page }) => {
     await page.keyboard.press("End");
     await expect(page.locator(`#${name}-value`)).toHaveText(max + "%");
   }
-  expect(await saved(page)).toMatchObject({ startMuted: false, saturation: 300, brightness: 200, zoom: 300 });
+  expect(await saved(page)).toMatchObject({ startMuted: true, saturation: 300, brightness: 200, zoom: 300 });
 
   await page.locator("#saturation-reset").click();
   await page.locator("#brightness-reset").click();
@@ -94,4 +94,12 @@ test("the footer shows the privacy note and credits, within Chrome's popup heigh
   await expect(page.locator("footer")).toContainText("We never access your data.");
   await expect(page.locator("footer")).toContainText("Copyright © 2026 PereneTech.");
   expect(await page.evaluate(() => document.body.offsetHeight)).toBeLessThanOrEqual(600);
+});
+
+test("the face tracking box is off until turned on", async ({ page }) => {
+  await open(page);
+  const toggle = page.getByRole("switch", { name: "Show face tracking box (debug)" });
+  await expect(toggle).not.toBeChecked();
+  await toggle.click();
+  expect((await saved(page)).showFollowBox).toBe(true);
 });
