@@ -93,7 +93,14 @@ test("the footer shows the privacy note and credits, within Chrome's popup heigh
   await expect(page.locator("footer")).toContainText("Private · local only");
   await expect(page.locator("footer")).toContainText("We never access your data.");
   await expect(page.locator("footer")).toContainText("Copyright © 2026 PereneTech.");
-  expect(await page.evaluate(() => document.body.offsetHeight)).toBeLessThanOrEqual(600);
+  const height = () => page.evaluate(() => document.documentElement.scrollHeight);
+  await page.setViewportSize({ width: 360, height: 100 });
+  expect(await height()).toBeLessThanOrEqual(600);
+  await page.getByRole("tab", { name: "Player" }).click();
+  await page.getByText("Custom", { exact: true }).click();
+  await page.locator("#playerIcons").fill("red");
+  await page.keyboard.press("Tab");
+  expect(await height()).toBeLessThanOrEqual(600);
 });
 
 test("the face tracking box is off until turned on", async ({ page }) => {
@@ -102,4 +109,83 @@ test("the face tracking box is off until turned on", async ({ page }) => {
   await expect(toggle).not.toBeChecked();
   await toggle.click();
   expect((await saved(page)).showFollowBox).toBe(true);
+});
+
+// Player colors. See Specs/20261204174129-player-color-themes/.
+async function openPlayerTab(page, settings) {
+  await open(page, { settings });
+  await page.getByRole("tab", { name: "Player" }).click();
+}
+
+test("the tabs work by keyboard and keep the menu theme in General", async ({ page }) => {
+  await open(page);
+  const theme = page.getByRole("radio", { name: "Light" });
+  await expect(theme).toBeVisible();
+  await expect(page.locator("#player-panel")).toBeHidden();
+
+  await page.getByRole("tab", { name: "General" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("tab", { name: "Player" })).toBeFocused();
+  await expect(page.locator("#player-panel")).toBeVisible();
+  await expect(theme).toBeHidden();
+  await page.keyboard.press("ArrowLeft");
+  await expect(theme).toBeVisible();
+});
+
+test("player presets change the preview but not the menu", async ({ page }) => {
+  await openPlayerTab(page);
+  const preview = page.locator("#player-preview");
+  const menu = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const before = await menu();
+  await expect(page.getByRole("radio", { name: "Black & white" })).toBeChecked();
+  await expect(preview).toHaveCSS("color", "rgb(255, 255, 255)");
+
+  await expect(page.locator('[name="player-theme"]')).toHaveCount(3);
+  await page.getByText("Perene", { exact: true }).click();
+  expect((await saved(page)).playerTheme).toBe("perene");
+  await expect(preview).toHaveCSS("color", "rgb(216, 172, 92)");
+  expect(await menu()).toBe(before);
+});
+
+test("custom colors accept only six-digit hex and are remembered", async ({ page }) => {
+  await openPlayerTab(page);
+  const background = page.locator("#playerBackground");
+  await expect(background).toBeHidden();
+  await page.getByText("Custom", { exact: true }).click();
+  await expect(background).toHaveValue("#000000");
+  await expect(page.locator("#playerBorder")).toHaveValue("#2E2E2E");
+
+  for (const text of ["2F7A4F", "#2f7a4f"]) {
+    await background.fill(text);
+    await background.press("Tab");
+    await expect(background).toHaveValue("#2F7A4F");
+    expect((await saved(page)).playerBackground).toBe("#2f7a4f");
+  }
+  for (const text of ["#12", "red", "#11223344"]) {
+    await background.fill(text);
+    await background.press("Tab");
+    await expect(page.locator("#hex-error")).toContainText("six digits");
+    expect((await saved(page)).playerBackground).toBe("#2f7a4f");
+  }
+
+  await page.locator("#playerBackground-picker").fill("#102030");
+  await expect(background).toHaveValue("#102030");
+  await expect(page.locator("#hex-error")).toBeEmpty();
+  await page.getByText("Perene", { exact: true }).click();
+  await expect(background).toBeHidden();
+  await page.getByText("Custom", { exact: true }).click();
+  await expect(background).toHaveValue("#102030");
+});
+
+test("player opacity stays between 30% and 100% and resets to 75%", async ({ page }) => {
+  await openPlayerTab(page, { playerOpacity: 120 });
+  const slider = page.locator("#playerOpacity");
+  await expect(slider).toHaveValue("100");
+  await slider.focus();
+  await page.keyboard.press("Home");
+  await expect(slider).toHaveValue("30");
+  expect((await saved(page)).playerOpacity).toBe(30);
+  await expect(page.locator("#player-preview")).toHaveCSS("background-color", /0\.3\)$/);
+  await page.locator("#playerOpacity-reset").click();
+  expect((await saved(page)).playerOpacity).toBe(75);
 });

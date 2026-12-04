@@ -149,11 +149,11 @@ test("Mute button toggles video.muted and updates its label", async ({ page }) =
 
   await muteBtn.click();
   expect(await video.evaluate((el) => el.muted)).toBe(true);
-  await expect(muteBtn).toHaveText("🔇");
+  await expect(muteBtn).toHaveAttribute("aria-label", "Unmute");
 
   await muteBtn.click();
   expect(await video.evaluate((el) => el.muted)).toBe(false);
-  await expect(muteBtn).toHaveText("🔊");
+  await expect(muteBtn).toHaveAttribute("aria-label", "Mute");
 });
 
 test("Play/Pause button calls video.play()/pause() and its icon follows real play/pause events", async ({

@@ -238,3 +238,15 @@ test("disabling Reddit also disables the embedded player", async ({ page }) => {
   await page.waitForTimeout(200);
   await expect(page.locator("#embed")).not.toHaveClass(/fd-reddit-frame-fill/);
 });
+
+test("player colors apply inside the embed while it is filled", async ({ page }) => {
+  await stubChrome(page);
+  await page.goto(FIXTURE);
+  const embed = embedFrame(page);
+  await embed.locator("#v1").hover();
+  await embed.locator('[data-fd-role="fill"]').click();
+  const icon = embed.locator('[data-fd-role="play-pause"]');
+  await expect(icon).toHaveCSS("color", "rgb(255, 255, 255)");
+  await embed.locator("body").evaluate(() => window.__changeSettings({ playerTheme: "perene" }));
+  await expect(icon).toHaveCSS("color", "rgb(216, 172, 92)");
+});

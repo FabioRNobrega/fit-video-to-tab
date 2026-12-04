@@ -17,6 +17,10 @@
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"><path d="M1.5 1a.5.5 0 0 0-.5.5v4a.5.5 0 0 1-1 0v-4A1.5 1.5 0 0 1 1.5 0h4a.5.5 0 0 1 0 1zM10 .5a.5.5 0 0 1 .5-.5h4A1.5 1.5 0 0 1 16 1.5v4a.5.5 0 0 1-1 0v-4a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 1-.5-.5M.5 10a.5.5 0 0 1 .5.5v4a.5.5 0 0 0 .5.5h4a.5.5 0 0 1 0 1h-4A1.5 1.5 0 0 1 0 14.5v-4a.5.5 0 0 1 .5-.5m15 0a.5.5 0 0 1 .5.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a.5.5 0 0 1 0-1h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 1 .5-.5"/></svg>',
     fullscreenExit:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"><path d="M5.5 0a.5.5 0 0 1 .5.5v4A1.5 1.5 0 0 1 4.5 6h-4a.5.5 0 0 1 0-1h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 1 .5-.5m5 0a.5.5 0 0 1 .5.5v4a.5.5 0 0 0 .5.5h4a.5.5 0 0 1 0 1h-4A1.5 1.5 0 0 1 10 4.5v-4a.5.5 0 0 1 .5-.5M0 10.5a.5.5 0 0 1 .5-.5h4A1.5 1.5 0 0 1 6 11.5v4a.5.5 0 0 1-1 0v-4a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 1-.5-.5m10 1a1.5 1.5 0 0 1 1.5-1.5h4a.5.5 0 0 1 0 1h-4a.5.5 0 0 0-.5.5v4a.5.5 0 0 1-1 0z"/></svg>',
+    volume:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"><path d="M11.536 14.01A8.47 8.47 0 0 0 14.026 8a8.47 8.47 0 0 0-2.49-6.01l-.708.707A7.48 7.48 0 0 1 13.025 8c0 2.071-.84 3.946-2.197 5.303z"/><path d="M10.121 12.596A6.48 6.48 0 0 0 12.025 8a6.48 6.48 0 0 0-1.904-4.596l-.707.707A5.48 5.48 0 0 1 11.025 8a5.48 5.48 0 0 1-1.61 3.89z"/><path d="M8.707 11.182A4.5 4.5 0 0 0 10.025 8a4.5 4.5 0 0 0-1.318-3.182L8 5.525A3.5 3.5 0 0 1 9.025 8 3.5 3.5 0 0 1 8 10.475zM6.717 3.55A.5.5 0 0 1 7 4v8a.5.5 0 0 1-.812.39L3.825 10.5H1.5A.5.5 0 0 1 1 10V6a.5.5 0 0 1 .5-.5h2.325l2.363-1.89a.5.5 0 0 1 .529-.06"/></svg>',
+    muted:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"><path d="M6.717 3.55A.5.5 0 0 1 7 4v8a.5.5 0 0 1-.812.39L3.825 10.5H1.5A.5.5 0 0 1 1 10V6a.5.5 0 0 1 .5-.5h2.325l2.363-1.89a.5.5 0 0 1 .529-.06m7.137 2.096a.5.5 0 0 1 0 .708L12.207 8l1.647 1.646a.5.5 0 0 1-.708.708L11.5 8.707l-1.646 1.647a.5.5 0 0 1-.708-.708L10.793 8 9.146 6.354a.5.5 0 1 1 .708-.708L11.5 7.293l1.646-1.647a.5.5 0 0 1 .708 0"/></svg>',
     play: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"/></svg>',
     pause:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"><path d="M5.5 3.5A1.5 1.5 0 0 1 7 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5m5 0A1.5 1.5 0 0 1 12 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5"/></svg>',
@@ -72,8 +76,8 @@
       "  flex-direction: column;",
       "  gap: 6px;",
       "  padding: 10px 14px;",
-      "  background: rgba(0, 0, 0, 0.75);",
-      "  border: 1px solid rgba(255, 255, 255, 0.18);",
+      "  background: color-mix(in srgb, var(--fd-background) var(--fd-opacity), transparent);",
+      "  border: 1px solid var(--fd-border);",
       "  border-radius: 6px;",
       "  font: 12px sans-serif;",
       "  opacity: 0;",
@@ -86,7 +90,7 @@
       "  pointer-events: auto;",
       "}",
       ".fd-time {",
-      "  color: #fff;",
+      "  color: var(--fd-icon);",
       "  font-variant-numeric: tabular-nums;",
       "  white-space: nowrap;",
       "}",
@@ -103,7 +107,7 @@
       "  display: block;",
       "  width: 100%;",
       "  margin: 0;",
-      "  accent-color: #fff;",
+      "  accent-color: var(--fd-icon);",
       "}",
       ".fd-marker {",
       "  position: absolute;",
@@ -139,17 +143,17 @@
       "  height: 28px;",
       "  background: transparent;",
       "  border: none;",
-      "  color: #fff;",
+      "  color: var(--fd-icon);",
       "  cursor: pointer;",
       "  border-radius: 4px;",
       "  padding: 0;",
       "  font-size: 14px;",
       "}",
       ".fd-ctrl-btn:hover {",
-      "  background: rgba(255, 255, 255, 0.15);",
+      "  background: color-mix(in srgb, var(--fd-icon) 15%, transparent);",
       "}",
       ".fd-ctrl-btn.is-active {",
-      "  background: rgba(255, 255, 255, 0.3);",
+      "  background: color-mix(in srgb, var(--fd-icon) 30%, transparent);",
       "}",
       ".fd-ctrl-btn[disabled] {",
       "  opacity: 0.35;",
@@ -166,15 +170,15 @@
       ".fd-speed {",
       "  height: 28px;",
       "  background: transparent;",
-      "  border: 1px solid rgba(255, 255, 255, 0.4);",
-      "  color: #fff;",
+      "  border: 1px solid color-mix(in srgb, var(--fd-icon) 40%, transparent);",
+      "  color: var(--fd-icon);",
       "  cursor: pointer;",
       "  border-radius: 4px;",
       "  padding: 0 4px;",
       "  font: inherit;",
       "}",
       ".fd-speed:hover {",
-      "  background: rgba(255, 255, 255, 0.15);",
+      "  background: color-mix(in srgb, var(--fd-icon) 15%, transparent);",
       "}",
       ".fd-speed option {",
       "  color: #000;",
@@ -190,10 +194,10 @@
       "  width: 38px;",
       "  min-height: 208px;",
       "  padding: 10px 6px;",
-      "  background: rgba(0, 0, 0, 0.75);",
-      "  border: 1px solid rgba(255, 255, 255, 0.18);",
+      "  background: color-mix(in srgb, var(--fd-background) var(--fd-opacity), transparent);",
+      "  border: 1px solid var(--fd-border);",
       "  border-radius: 6px;",
-      "  color: #fff;",
+      "  color: var(--fd-icon);",
       "  font: 11px sans-serif;",
       "  opacity: 0;",
       "  pointer-events: none;",
@@ -214,7 +218,7 @@
       ".fd-picture-range {",
       "  width: 140px;",
       "  margin: 56px 0;",
-      "  accent-color: #fff;",
+      "  accent-color: var(--fd-icon);",
       "  transform: rotate(-90deg);",
       "}",
       ".fd-picture-value {",
@@ -344,7 +348,9 @@
   }
 
   function updateMuteIcon() {
-    elements.mute.textContent = activeVideo.muted ? "🔇" : "🔊";
+    const { muted } = activeVideo;
+    elements.mute.innerHTML = muted ? FD.ICONS.muted : FD.ICONS.volume;
+    elements.mute.setAttribute("aria-label", muted ? "Unmute" : "Mute");
   }
 
   function updateFollowArea(on) {

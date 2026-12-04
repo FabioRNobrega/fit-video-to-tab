@@ -12,60 +12,113 @@
       <span id="version"></span>
     </header>
 
+    <div role="tablist" aria-label="Settings">
+      <button type="button" role="tab" id="general-tab" aria-controls="general-panel" aria-selected="true">General</button>
+      <button type="button" role="tab" id="player-tab" aria-controls="player-panel" aria-selected="false" tabindex="-1">Player</button>
+    </div>
+
     <main>
-      <section aria-labelledby="site-name">
-        <h2 id="site-name"></h2>
-        <label class="row">
-          <span>Fit videos on this site</span>
-          <input type="checkbox" role="switch" id="site-enabled" />
-        </label>
-        <p id="site-note" class="note" hidden>Videos can't be fitted on this page.</p>
-      </section>
+      <div role="tabpanel" id="general-panel" aria-labelledby="general-tab">
+        <section aria-labelledby="site-name">
+          <h2 id="site-name"></h2>
+          <label class="row">
+            <span>Fit videos on this site</span>
+            <input type="checkbox" role="switch" id="site-enabled" />
+          </label>
+          <p id="site-note" class="note" hidden>Videos can't be fitted on this page.</p>
+        </section>
 
-      <section aria-labelledby="defaults-title">
-        <h2 id="defaults-title">When a video is fitted</h2>
-        <label class="row">
-          <span>Start muted</span>
-          <input type="checkbox" role="switch" id="start-muted" />
-        </label>
-        <div class="slider">
-          <label for="saturation">Saturation</label>
-          <input type="range" id="saturation" min="0" max="300" step="5" />
-          <output id="saturation-value" for="saturation"></output>
-          <button type="button" id="saturation-reset" aria-label="Reset saturation">Reset</button>
-        </div>
-        <div class="slider">
-          <label for="brightness">Brightness</label>
-          <input type="range" id="brightness" min="0" max="200" step="5" />
-          <output id="brightness-value" for="brightness"></output>
-          <button type="button" id="brightness-reset" aria-label="Reset brightness">Reset</button>
-        </div>
-        <div class="slider">
-          <label for="zoom">Zoom</label>
-          <input type="range" id="zoom" min="100" max="300" step="5" />
-          <output id="zoom-value" for="zoom"></output>
-          <button type="button" id="zoom-reset" aria-label="Reset zoom">Reset</button>
-        </div>
-        <label class="row" title="Green: following. Orange: searching. Red: lost.">
-          <span>Show face tracking box (debug)</span>
-          <input type="checkbox" role="switch" id="show-follow-box" />
-        </label>
-      </section>
+        <section aria-labelledby="defaults-title">
+          <h2 id="defaults-title">When a video is fitted</h2>
+          <label class="row">
+            <span>Start muted</span>
+            <input type="checkbox" role="switch" id="start-muted" />
+          </label>
+          <div class="slider">
+            <label for="saturation">Saturation</label>
+            <input type="range" id="saturation" min="0" max="300" step="5" />
+            <output id="saturation-value" for="saturation"></output>
+            <button type="button" id="saturation-reset" aria-label="Reset saturation">Reset</button>
+          </div>
+          <div class="slider">
+            <label for="brightness">Brightness</label>
+            <input type="range" id="brightness" min="0" max="200" step="5" />
+            <output id="brightness-value" for="brightness"></output>
+            <button type="button" id="brightness-reset" aria-label="Reset brightness">Reset</button>
+          </div>
+          <div class="slider">
+            <label for="zoom">Zoom</label>
+            <input type="range" id="zoom" min="100" max="300" step="5" />
+            <output id="zoom-value" for="zoom"></output>
+            <button type="button" id="zoom-reset" aria-label="Reset zoom">Reset</button>
+          </div>
+          <label class="row" title="Green: following. Orange: searching. Red: lost.">
+            <span>Show face tracking box (debug)</span>
+            <input type="checkbox" role="switch" id="show-follow-box" />
+          </label>
+        </section>
 
-      <section aria-labelledby="sites-title">
-        <h2 id="sites-title" tabindex="-1">Disabled sites</h2>
-        <ul id="disabled-sites"></ul>
-        <p id="no-sites" class="note">No disabled sites.</p>
-      </section>
+        <section aria-labelledby="sites-title">
+          <h2 id="sites-title" tabindex="-1">Disabled sites</h2>
+          <ul id="disabled-sites"></ul>
+          <p id="no-sites" class="note">No disabled sites.</p>
+        </section>
 
-      <fieldset>
-        <legend>Theme</legend>
-        <div class="segments">
-          <label><input type="radio" name="theme" value="system" /><span>System</span></label>
-          <label><input type="radio" name="theme" value="light" /><span>Light</span></label>
-          <label><input type="radio" name="theme" value="dark" /><span>Dark</span></label>
-        </div>
-      </fieldset>
+        <fieldset>
+          <legend>Theme</legend>
+          <div class="segments">
+            <label><input type="radio" name="theme" value="system" /><span>System</span></label>
+            <label><input type="radio" name="theme" value="light" /><span>Light</span></label>
+            <label><input type="radio" name="theme" value="dark" /><span>Dark</span></label>
+          </div>
+        </fieldset>
+      </div>
+
+      <div role="tabpanel" id="player-panel" aria-labelledby="player-tab" hidden>
+        <section>
+          <h2 id="player-title">Player colors</h2>
+          <div class="choices" role="radiogroup" aria-labelledby="player-title">
+            <label><input type="radio" name="player-theme" value="black" /><span><i class="swatch"></i>Black &amp; white</span></label>
+            <label><input type="radio" name="player-theme" value="perene" /><span><i class="swatch"></i>Perene</span></label>
+            <label><input type="radio" name="player-theme" value="custom" /><span><i class="swatch"></i>Custom</span></label>
+          </div>
+          <div id="custom-colors" hidden>
+            <div class="color">
+              <label for="playerBackground">Background</label>
+              <input type="color" id="playerBackground-picker" aria-label="Pick background color" />
+              <input type="text" id="playerBackground" aria-describedby="hex-error" autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="color">
+              <label for="playerIcons">Icons</label>
+              <input type="color" id="playerIcons-picker" aria-label="Pick icons color" />
+              <input type="text" id="playerIcons" aria-describedby="hex-error" autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="color">
+              <label for="playerBorder">Borders</label>
+              <input type="color" id="playerBorder-picker" aria-label="Pick borders color" />
+              <input type="text" id="playerBorder" aria-describedby="hex-error" autocomplete="off" spellcheck="false" />
+            </div>
+            <p id="hex-error" role="alert"></p>
+          </div>
+          <div class="slider">
+            <label for="playerOpacity">Opacity</label>
+            <input type="range" id="playerOpacity" min="30" max="100" step="5" />
+            <output id="playerOpacity-value" for="playerOpacity"></output>
+            <button type="button" id="playerOpacity-reset" aria-label="Reset opacity">Reset</button>
+          </div>
+        </section>
+        <section aria-labelledby="preview-title">
+          <h2 id="preview-title">Preview</h2>
+          <div class="checkerboard">
+            <div id="player-preview">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+                <path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"/>
+              </svg>
+              0:42 / 3:10
+            </div>
+          </div>
+        </section>
+      </div>
     </main>
 
     <footer>

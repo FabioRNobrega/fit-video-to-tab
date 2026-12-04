@@ -84,7 +84,9 @@ flowchart LR
 
 - Follow Area finds faces with [MediaPipe](https://github.com/google-ai-edge/mediapipe), bundled in `extension/vendor/`. It runs on your device; nothing is saved or sent. To see what it is doing, turn on "Show face tracking box (debug)" in the settings: green means following, orange searching, and red lost.
 
-- Click the extension's toolbar icon for settings: turn it off on the current site, re-enable disabled sites, choose whether videos start muted, set default saturation, brightness and zoom, and pick a theme. Settings are stored only on your device.
+- The settings menu's **Player** tab changes the colors of the controls shown over videos: black and white, Perene (green with gold icons), or your own hex colors. You can also set how transparent the background is.
+
+- Click the extension's toolbar icon for settings: turn it off on the current site, re-enable disabled sites, choose whether videos start muted, set default saturation, brightness and zoom, and pick the menu's theme. Settings are stored only on your device.
 
 **Current scope:** Fill (icon button + bottom control bar: play/pause, mute, scrub, standard repeat, A/B loop, exit), horizontal drag-to-reposition on the generic path, and Reddit cross-origin embed iframe fill (RedGIFs primarily, best-effort for Imgur/Streamable) sharing the same control bar locally. RedGIF embeds also support the real-video fill cleanup pass, saturation, and horizontal drag. Filled videos can be zoomed up to 300%; vertical dragging works only while zoomed in.
 

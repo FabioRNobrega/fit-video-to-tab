@@ -14,6 +14,7 @@
   const overlayHost = document.createElement("div");
   overlayHost.style.cssText =
     "position: fixed; inset: 0; pointer-events: none; z-index: 2147483647;";
+  FD.settings.applyPlayerColors(overlayHost);
   document.body.appendChild(overlayHost);
   const shadow = overlayHost.attachShadow({ mode: "open" });
   FD.getOverlayShadowRoot = () => shadow;
@@ -27,17 +28,17 @@
     "  width: 32px;",
     "  height: 32px;",
     "  padding: 0;",
-    "  border: none;",
+    "  border: 1px solid var(--fd-border);",
     "  border-radius: 50%;",
     "  display: flex;",
     "  align-items: center;",
     "  justify-content: center;",
-    "  background: rgba(0, 0, 0, 0.55);",
-    "  color: #fff;",
+    "  background: color-mix(in srgb, var(--fd-background) 55%, transparent);",
+    "  color: var(--fd-icon);",
     "  cursor: pointer;",
     "}",
     ".fd-fill-btn:hover {",
-    "  background: rgba(0, 0, 0, 0.75);",
+    "  background: color-mix(in srgb, var(--fd-background) 75%, transparent);",
     "}",
     ".fd-fill-btn svg {",
     "  width: 18px;",

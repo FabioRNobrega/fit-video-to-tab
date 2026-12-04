@@ -10,12 +10,25 @@
 
   const STORAGE_KEY = "settings";
   const THEMES = ["system", "light", "dark"];
+  // Colors of the controls over a video. "custom" uses the viewer's own colors.
+  // They are unrelated to THEMES, which only styles the extension's own pages.
+  const PLAYER_PRESETS = {
+    black: { background: "#000000", icons: "#ffffff", border: "rgba(255, 255, 255, 0.18)" },
+    perene: { background: "#163c27", icons: "#d8ac5c", border: "#b98a2e" },
+  };
+  const PLAYER_THEMES = [...Object.keys(PLAYER_PRESETS), "custom"];
   const storage = window.chrome && chrome.storage && chrome.storage.local;
   const listeners = [];
   let loaded = false;
 
-  function clampPercent(value, min, max) {
-    return Number.isFinite(value) ? Math.min(max, Math.max(min, Math.round(value))) : 100;
+  function clampPercent(value, min, max, fallback = 100) {
+    return Number.isFinite(value) ? Math.min(max, Math.max(min, Math.round(value))) : fallback;
+  }
+
+  // "#rrggbb", or null when the text is not a six-digit hex color.
+  function parseHex(text) {
+    const match = /^#?([0-9a-f]{6})$/i.exec(String(text).trim());
+    return match ? "#" + match[1].toLowerCase() : null;
   }
 
   function normalize(raw) {
@@ -30,7 +43,23 @@
       showFollowBox: value.showFollowBox === true,
       hideFollowHelp: value.hideFollowHelp === true,
       theme: THEMES.includes(value.theme) ? value.theme : "system",
+      playerTheme: PLAYER_THEMES.includes(value.playerTheme) ? value.playerTheme : "black",
+      playerBackground: parseHex(value.playerBackground) || "#000000",
+      playerIcons: parseHex(value.playerIcons) || "#ffffff",
+      playerBorder: parseHex(value.playerBorder) || "#2e2e2e",
+      playerOpacity: clampPercent(value.playerOpacity, 30, 100, 75),
     };
+  }
+
+  function playerColors(theme) {
+    const { playerBackground, playerIcons, playerBorder } = FD.settings.current;
+    return (
+      PLAYER_PRESETS[theme] || {
+        background: playerBackground,
+        icons: playerIcons,
+        border: playerBorder,
+      }
+    );
   }
 
   // The hostname without a leading "www.", or null for pages that have none
@@ -65,6 +94,22 @@
   FD.settings = {
     current: normalize(null),
     siteKey,
+    parseHex,
+    playerColors,
+    // Keeps the player's colors on an element as CSS variables, which its
+    // shadow root inherits.
+    applyPlayerColors(element) {
+      const update = () => {
+        const { playerTheme, playerOpacity } = FD.settings.current;
+        const colors = playerColors(playerTheme);
+        element.style.setProperty("--fd-background", colors.background);
+        element.style.setProperty("--fd-icon", colors.icons);
+        element.style.setProperty("--fd-border", colors.border);
+        element.style.setProperty("--fd-opacity", playerOpacity + "%");
+      };
+      update();
+      listeners.push(update);
+    },
     isEnabledHere() {
       return loaded && !FD.settings.current.disabledSites.includes(site);
     },

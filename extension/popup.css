@@ -29,6 +29,8 @@
   --text-muted: light-dark(#6b6048, #8fa398);
   --focus: light-dark(#755618, #e0ba76);
   --hover-border: light-dark(#a3d3b4, #42a06b66);
+  --green-text: light-dark(#1d4f33, #85c79e);
+  --danger: light-dark(#7a2c1d, #e89c89);
   --green: #2f7a4f;
   --gold: #b98a2e;
   --on-gold: #16211b;
@@ -47,7 +49,11 @@
   display: none !important;
 }
 body {
+  display: flex;
+  flex-direction: column;
   width: 360px;
+  /* Chrome's limit for popups. Only <main> scrolls. */
+  max-height: 600px;
   margin: 0;
   background: var(--background);
   color: var(--text);
@@ -59,6 +65,7 @@ body {
 }
 
 header {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -76,7 +83,44 @@ h1 {
   font-size: 12px;
 }
 
+[role="tablist"] {
+  display: flex;
+  flex: none;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--border);
+}
+[role="tab"] {
+  min-height: 40px;
+  margin-bottom: -1px;
+  padding: 8px 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+[role="tab"]:hover {
+  background: transparent;
+  border-color: transparent;
+  color: var(--green-text);
+}
+[role="tab"][aria-selected="true"] {
+  border-color: var(--gold);
+  color: var(--text-strong);
+  font-weight: 600;
+}
+[role="tab"]:focus-visible {
+  outline-offset: -3px;
+}
+
 main {
+  position: relative;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-color: var(--gold) var(--elevated);
+  scrollbar-width: thin;
+}
+[role="tabpanel"] {
   display: grid;
   gap: 8px;
   padding: 10px 12px;
@@ -188,11 +232,8 @@ button:hover {
 }
 
 ul {
-  /* Keeps the popup under 600px. The side padding leaves room for focus rings. */
-  max-height: 56px;
-  margin: 0 -5px;
-  padding: 0 5px;
-  overflow-y: auto;
+  margin: 0;
+  padding: 0;
   list-style: none;
 }
 li {
@@ -236,7 +277,114 @@ li span {
   outline-offset: 2px;
 }
 
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.choices label {
+  cursor: pointer;
+}
+.choices input {
+  position: absolute;
+  opacity: 0;
+}
+.choices span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 2px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  font-size: 12px;
+}
+.choices span:hover {
+  border-color: var(--hover-border);
+}
+.choices input:checked + span {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold);
+  color: var(--text-strong);
+  font-weight: 600;
+}
+.choices input:focus-visible + span {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.swatch,
+input[type="color"] {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+}
+
+.color {
+  display: grid;
+  grid-template-columns: 86px 24px 1fr;
+  align-items: center;
+  column-gap: 10px;
+  margin-top: 6px;
+}
+input[type="color"] {
+  appearance: none;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+input[type="color"]::-webkit-color-swatch {
+  border: 0;
+  border-radius: 3px;
+}
+input[type="text"] {
+  min-width: 0;
+  height: 30px;
+  padding: 2px 8px;
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-strong);
+  font: inherit;
+}
+input[type="text"]:hover {
+  border-color: var(--border-strong);
+}
+input[type="text"]:focus {
+  border-color: var(--focus);
+}
+input[type="text"][aria-invalid="true"] {
+  border-color: var(--danger);
+}
+#hex-error {
+  margin: 4px 0 0;
+  color: var(--danger);
+  font-size: 13px;
+}
+
+.checkerboard {
+  padding: 10px;
+  background: repeating-conic-gradient(#999 0 25%, #eee 0 50%) 0 0 / 16px 16px;
+  border-radius: 6px;
+}
+#player-preview {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: color-mix(in srgb, var(--fd-background) var(--fd-opacity), transparent);
+  border: 1px solid var(--fd-border);
+  border-radius: 6px;
+  color: var(--fd-icon);
+  font: 12px sans-serif;
+}
+
 footer {
+  flex: none;
   padding: 8px 16px 10px;
   border-top: 1px solid var(--border);
   color: var(--text-muted);

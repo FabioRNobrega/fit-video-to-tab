@@ -111,3 +111,75 @@ test("a fill starts at the saved zoom, kept within range, and never changes it",
   await enterFill(page);
   expect(await scale()).toBe("");
 });
+
+// Player colors. See Specs/20261204174129-player-color-themes/.
+const role = (page, name) => page.locator(`[data-fd-role="${name}"]`);
+
+// color-mix() results are reported as "color(srgb r g b / a)"; this paints
+// them to compare plain 0-255 channels and an alpha.
+const style = (locator, property) =>
+  locator.evaluate((el, property) => {
+    const context = document.createElement("canvas").getContext("2d");
+    context.fillStyle = getComputedStyle(el)[property];
+    context.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = context.getImageData(0, 0, 1, 1).data;
+    return { rgb: [r, g, b], alpha: Math.round((a / 255) * 100) };
+  }, property);
+
+const SURFACES = [".fd-controls", ".fd-rail-left", ".fd-rail-right", ".fd-rail-top"];
+
+test("the player is black and white by default, whatever the menu theme", async ({ page }) => {
+  await open(page, { playerTheme: "constructor", playerBackground: "red;" });
+  await page.locator("#v1").hover();
+  const fill = role(page, "fill");
+  await page.mouse.move(150, 150);
+  expect(await style(fill, "backgroundColor")).toEqual({ rgb: [0, 0, 0], alpha: 55 });
+  await fill.hover();
+  expect(await style(fill, "backgroundColor")).toEqual({ rgb: [0, 0, 0], alpha: 75 });
+  await fill.click();
+
+  for (const theme of ["light", "dark"]) {
+    await change(page, { theme });
+    await page.emulateMedia({ colorScheme: theme });
+    for (const surface of SURFACES) {
+      const el = page.locator(surface);
+      expect(await style(el, "backgroundColor")).toEqual({ rgb: [0, 0, 0], alpha: 75 });
+      expect(await style(el, "borderTopColor")).toEqual({ rgb: [255, 255, 255], alpha: 18 });
+    }
+    await expect(role(page, "play-pause")).toHaveCSS("color", "rgb(255, 255, 255)");
+    expect(await style(role(page, "speed"), "borderTopColor")).toEqual({
+      rgb: [255, 255, 255],
+      alpha: 40,
+    });
+  }
+});
+
+test("player colors reach a filled video without a reload", async ({ page }) => {
+  await open(page);
+  await enterFill(page);
+  await change(page, {
+    playerTheme: "custom",
+    playerBackground: "#ff0000",
+    playerIcons: "#00ff00",
+    playerBorder: "#0000ff",
+    playerOpacity: 100,
+  });
+  for (const surface of SURFACES) {
+    const el = page.locator(surface);
+    expect(await style(el, "backgroundColor")).toEqual({ rgb: [255, 0, 0], alpha: 100 });
+    await expect(el).toHaveCSS("border-top-color", "rgb(0, 0, 255)");
+  }
+  const message = role(page, "follow-message");
+  expect(await style(message, "backgroundColor")).toEqual({ rgb: [255, 0, 0], alpha: 100 });
+  await expect(message).toHaveCSS("color", "rgb(0, 255, 0)");
+  for (const name of ["play-pause", "time-elapsed", "speed", "saturation-reset"]) {
+    await expect(role(page, name)).toHaveCSS("color", "rgb(0, 255, 0)");
+  }
+  await expect(role(page, "scrub")).toHaveCSS("accent-color", "rgb(0, 255, 0)");
+
+  await change(page, { playerTheme: "perene" });
+  await expect(role(page, "play-pause")).toHaveCSS("color", "rgb(216, 172, 92)");
+  await page.keyboard.press("Escape");
+  await expect(role(page, "fill")).toHaveCSS("color", "rgb(216, 172, 92)");
+  await expect(role(page, "fill")).toHaveCSS("border", "1px solid rgb(185, 138, 46)");
+});
