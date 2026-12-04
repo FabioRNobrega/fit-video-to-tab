@@ -53,6 +53,7 @@
   let markerA = null;
   let markerB = null;
   let isDraggingScrub = false;
+  let isOverControls = false; // pointer is over the bar or a rail
   let hideTimer = null;
   let videoHandlers = null; // { onPlayPause, onTimeUpdate, onDuration, onVolume }
   let controlHandlers = null;
@@ -63,15 +64,17 @@
     style.textContent = [
       ".fd-controls {",
       "  position: fixed;",
-      "  left: 0;",
-      "  right: 0;",
-      "  bottom: 0;",
+      "  left: 12px;",
+      "  right: 12px;",
+      "  bottom: 12px;",
       "  z-index: 2147483647;",
       "  display: flex;",
       "  flex-direction: column;",
       "  gap: 6px;",
-      "  padding: 8px 14px 14px;",
-      "  background: linear-gradient(to top, rgba(0,0,0,0.75), rgba(0,0,0,0));",
+      "  padding: 10px 14px;",
+      "  background: rgba(0, 0, 0, 0.75);",
+      "  border: 1px solid rgba(255, 255, 255, 0.18);",
+      "  border-radius: 6px;",
       "  font: 12px sans-serif;",
       "  opacity: 0;",
       "  pointer-events: none;",
@@ -392,12 +395,22 @@
   function scheduleHide() {
     clearTimeout(hideTimer);
     hideTimer = setTimeout(() => {
-      if (!isDraggingScrub) hideBar();
+      if (!isDraggingScrub && !isOverControls) hideBar();
     }, HIDE_DELAY_MS);
   }
 
   function onActivity() {
     showBar();
+    scheduleHide();
+  }
+
+  function onControlsEnter() {
+    isOverControls = true;
+    onActivity();
+  }
+
+  function onControlsLeave() {
+    isOverControls = false;
     scheduleHide();
   }
 
@@ -576,13 +589,13 @@
     video.addEventListener("mousemove", onActivity);
     bar.addEventListener("pointermove", onActivity);
     bar.addEventListener("mousemove", onActivity);
-    bar.addEventListener("pointerenter", onActivity);
-    bar.addEventListener("pointerleave", scheduleHide);
+    bar.addEventListener("pointerenter", onControlsEnter);
+    bar.addEventListener("pointerleave", onControlsLeave);
     rails.forEach((rail) => {
       rail.addEventListener("pointermove", onActivity);
       rail.addEventListener("mousemove", onActivity);
-      rail.addEventListener("pointerenter", onActivity);
-      rail.addEventListener("pointerleave", scheduleHide);
+      rail.addEventListener("pointerenter", onControlsEnter);
+      rail.addEventListener("pointerleave", onControlsLeave);
     });
 
     controlHandlers = {
@@ -689,8 +702,8 @@
 
     bar.removeEventListener("pointermove", onActivity);
     bar.removeEventListener("mousemove", onActivity);
-    bar.removeEventListener("pointerenter", onActivity);
-    bar.removeEventListener("pointerleave", scheduleHide);
+    bar.removeEventListener("pointerenter", onControlsEnter);
+    bar.removeEventListener("pointerleave", onControlsLeave);
     elements.scrub.removeEventListener("pointerdown", controlHandlers.onScrubPointerDown);
     elements.scrub.removeEventListener("input", controlHandlers.onScrubInput);
     elements.scrub.removeEventListener("pointerup", controlHandlers.onScrubEnd);
@@ -736,6 +749,7 @@
     markerA = null;
     markerB = null;
     isDraggingScrub = false;
+    isOverControls = false;
   }
 
   FD.attachControls = attachControls;

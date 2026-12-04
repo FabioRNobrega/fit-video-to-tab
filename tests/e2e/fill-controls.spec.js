@@ -261,6 +261,29 @@ test("control bar fades in on movement and fades out after idling", async ({ pag
   await expect(rail).not.toHaveClass(/is-visible/);
 });
 
+test("control bar stays visible while a still pointer clicks its buttons, then hides after leaving", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await enterFill(page);
+  await stubMedia(page, 60);
+
+  const bar = page.locator(".fd-controls");
+  await page.locator("#v1").dispatchEvent("mousemove");
+  await page.locator('[data-fd-role="skip-forward"]').hover();
+
+  for (let i = 0; i < 3; i++) {
+    await page.mouse.down();
+    await page.mouse.up();
+    await page.clock.fastForward(2500);
+    await expect(bar).toHaveClass(/is-visible/);
+  }
+
+  await page.mouse.move(300, 200);
+  await page.clock.fastForward(2500);
+  await expect(bar).not.toHaveClass(/is-visible/);
+});
+
 test("control bar stays visible through an active scrubber drag, even past the idle delay", async ({
   page,
 }) => {
