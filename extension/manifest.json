@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Fit Video to Tab",
   "short_name": "Fit Video",
-  "version": "1.10.0",
+  "version": "1.11.2",
   "description": "Frame the moment. Instantly expand any video to fill your tab and cut the clutter — on YouTube, Reddit, X, and beyond.",
   "permissions": ["storage", "activeTab"],
   "icons": {
@@ -28,8 +28,14 @@
   ],
   "content_scripts": [
     {
+      "matches": ["https://www.netflix.com/*"],
+      "js": ["netflixSeek.js"],
+      "world": "MAIN",
+      "run_at": "document_idle"
+    },
+    {
       "matches": ["<all_urls>"],
-      "js": ["settings.js", "ancestorOverrides.js", "fillTab.js", "drag.js", "faceTracker.js", "followHelp.js", "followArea.js", "fillControls.js", "instagramFill.js", "content.js"],
+      "js": ["settings.js", "ancestorOverrides.js", "fillTab.js", "drag.js", "faceTracker.js", "followHelp.js", "followArea.js", "fillControls.js", "instagramFill.js", "netflixFill.js", "content.js"],
       "run_at": "document_idle"
     },
     {

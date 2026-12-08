@@ -15,6 +15,7 @@
   let activeVideo = null;
   let activeControls = null; // { fillBtn, shadowRoot }
   let activeAncestors = null; // [{ el, prevCssText }]
+  let activeNetflixAncestors = null;
   let escapeHandler = null;
   let attrObserver = null;
   let prevHtmlOverflow = null;
@@ -56,7 +57,7 @@
     video.style.setProperty("inset", "0", "important");
     video.style.setProperty("width", "100vw", "important");
     video.style.setProperty("height", "100vh", "important");
-    video.style.setProperty("object-fit", "cover", "important");
+    video.style.setProperty("object-fit", FD.netflixFill?.watchPlayer(video) ? "contain" : "cover", "important");
     video.style.setProperty("z-index", "2147483646", "important");
     video.style.setProperty("background", "#000", "important");
   }
@@ -72,6 +73,8 @@
     prevVideoCssText = video.style.cssText;
     video.classList.add("fd-fill-active");
     applyFillOverrides(video);
+    const netflixPlayer = FD.netflixFill?.watchPlayer(video);
+    if (netflixPlayer) FD.netflixFill.fitVideo(video);
 
     if (FD.requestExclusiveFill) FD.requestExclusiveFill(exitFill);
 
@@ -89,6 +92,7 @@
     activeVideo = video;
     activeControls = controls;
     activeAncestors = FD.neutralizeAncestors(video);
+    if (netflixPlayer) activeNetflixAncestors = FD.netflixFill.prepareCanvas(video);
 
     // Some sites render their own control overlay directly on top of the
     // video (e.g. Reddit's native player's <shreddit-media-ui>), which
@@ -123,10 +127,16 @@
     // actively re-render and can strip our class/inline styles off the
     // video. Re-apply if that happens while we still consider it filled.
     attrObserver = new MutationObserver(() => {
-      if (!video.classList.contains("fd-fill-active")) {
+      if (!video.classList.contains("fd-fill-active") ||
+          (netflixPlayer && Object.entries({
+            position: "fixed", inset: "0px", width: "100vw", height: "100vh",
+            "object-fit": "contain", "z-index": "2147483646",
+          }).some(([prop, value]) => video.style.getPropertyValue(prop) !== value ||
+            video.style.getPropertyPriority(prop) !== "important"))) {
         video.classList.add("fd-fill-active");
         applyFillOverrides(video);
       }
+      if (netflixPlayer) FD.netflixFill.fitVideo(video);
     });
     attrObserver.observe(video, {
       attributes: true,
@@ -161,6 +171,8 @@
     }
     delete video.dataset.fdControls;
 
+    FD.restoreAncestors(activeNetflixAncestors);
+    activeNetflixAncestors = null;
     FD.restoreAncestors(activeAncestors);
     activeAncestors = null;
 

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt">
+<meta charset="utf-8">
+<title>Netflix-style watch player fixture</title>
+<style>
+  body { margin: 0; }
+  .watch-video { position: fixed; inset: 0; width: 100vw; height: 100vh; }
+  [data-uia="video-canvas"], .clip { position: relative; width: 100%; height: 100%; overflow: hidden; }
+  [data-uia="video-canvas"] { width: 50%; height: 40%; translate: 12px 0; overflow: hidden !important; }
+  [data-uia="control-back"] { position: absolute; top: 12px; left: 16px; width: 56px; height: 56px; z-index: 1; }
+  .player-timedtext { position: absolute; bottom: 128px; width: 100%; text-align: center; color: yellow; }
+  .native-controls { position: absolute; bottom: 0; width: 100%; height: 80px; z-index: 10; }
+</style>
+<!-- The watch snapshot has a video canvas with clipping wrappers and
+     timed text beside the video. Back geometry models the screenshot. -->
+<div class="watch-video">
+  <div data-uia="video-canvas">
+    <div class="clip"><div class="clip">
+      <video style="position: relative; top: 80px; width: 100%; height: 80%"></video>
+      <div class="player-timedtext">Legenda de teste</div>
+    </div></div>
+  </div>
+  <button data-uia="control-back" aria-label="Voltar" onclick="history.pushState(null, '', '/browse')">←</button>
+  <div class="native-controls"></div>
+</div>
+</html>

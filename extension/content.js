@@ -121,12 +121,16 @@
     let isHovering = false;
     let isFilled = false;
 
+    let providerPlacement = null;
+    let providerFilled = false;
     function syncVisibility() {
-      fillBtn.hidden = isFilled || !isHovering || !FD.settings.isEnabledHere();
+      const visible = FD.netflixFill?.isWatch() ? providerPlacement : isHovering;
+      fillBtn.hidden = isFilled || !visible || !FD.settings.isEnabledHere();
     }
 
     function setFilled(filled) {
       isFilled = filled;
+      providerFilled = filled && !!FD.netflixFill?.watchPlayer(video);
       // The video's own size/position just changed synchronously (fill
       // mode's class was already toggled by the time this is called) —
       // recompute against the last known pointer position immediately
@@ -142,18 +146,21 @@
       syncVisibility();
     }
 
-    const hoverEntry = { video, fillBtn, setHovering, syncVisibility };
+    const hoverEntry = { video, fillBtn, setHovering, syncVisibility, syncPosition };
     hoverEntries.add(hoverEntry);
 
     function syncPosition() {
+      providerPlacement = FD.netflixFill?.placement(video);
+      if (providerFilled && !FD.netflixFill.watchPlayer(video)) FD.forceExitIfActive(video);
       const rect = video.getBoundingClientRect();
-      fillBtn.style.left = `${rect.left + ICON_INSET}px`;
-      fillBtn.style.top = `${rect.top + ICON_INSET}px`;
+      fillBtn.style.left = `${providerPlacement?.left ?? rect.left + ICON_INSET}px`;
+      fillBtn.style.top = `${providerPlacement?.top ?? rect.top + ICON_INSET}px`;
       // The video's rect can change size/position without any new pointer
       // movement (most notably: entering/exiting fill mode) — recompute
       // hover against the last known pointer position so a shrinking video
       // doesn't leave a stale "still hovering" button visible.
       recomputeHover(hoverEntry);
+      syncVisibility();
     }
 
     const resizeObserver = new ResizeObserver(syncPosition);
@@ -243,6 +250,7 @@
   }
 
   observeRoot(document.body);
+  FD.netflixFill?.watchLayout(() => hoverEntries.forEach((entry) => entry.syncPosition()));
 
   // The viewer can turn this site off or on while the page is open.
   FD.settings.onChange(() => {

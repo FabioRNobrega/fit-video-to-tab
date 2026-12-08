@@ -50,6 +50,7 @@
 
   let styleInjected = false;
   let activeVideo = null;
+  let isNetflix = false;
   let bar = null;
   let rails = []; // brightness (left), saturation (right) and zoom (top)
   let elements = null;
@@ -380,11 +381,17 @@
     refreshMarkerIndicators();
   }
 
+  // Netflix aborts (M7375) when currentTime is set directly.
+  function seek(video, target) {
+    if (isNetflix) FD.netflixFill.seek(target);
+    else video.currentTime = target;
+  }
+
   function onTimeUpdate() {
     updateElapsed();
     if (!isDraggingScrub) elements.scrub.value = activeVideo.currentTime;
     if (loopMode === "ab" && markerB !== null && activeVideo.currentTime >= markerB) {
-      activeVideo.currentTime = markerA;
+      seek(activeVideo, markerA);
     }
   }
 
@@ -508,6 +515,7 @@
     injectStyle(shadow);
 
     activeVideo = video;
+    isNetflix = !!FD.netflixFill?.watchPlayer(video);
     loopMode = "none";
     markerA = null;
     markerB = null;
@@ -593,6 +601,10 @@
 
     video.addEventListener("pointermove", onActivity);
     video.addEventListener("mousemove", onActivity);
+    // Netflix can receive pointer input on a native layer above the video.
+    if (isNetflix) {
+      window.addEventListener("pointermove", onActivity, true);
+    }
     bar.addEventListener("pointermove", onActivity);
     bar.addEventListener("mousemove", onActivity);
     bar.addEventListener("pointerenter", onControlsEnter);
@@ -611,7 +623,7 @@
         showBar();
       },
       onScrubInput: () => {
-        video.currentTime = Number(elements.scrub.value);
+        seek(video, Number(elements.scrub.value));
         updateElapsed();
       },
       onScrubEnd: () => {
@@ -630,12 +642,13 @@
         video.playbackRate = Number(elements.speed.value);
       },
       onSkipBackClick: () => {
-        video.currentTime = Math.max(0, video.currentTime - 10);
+        seek(video, Math.max(0, video.currentTime - 10));
       },
       onSkipForwardClick: () => {
-        video.currentTime = durationKnown()
+        const target = durationKnown()
           ? Math.min(video.duration, video.currentTime + 10)
           : video.currentTime + 10;
+        seek(video, target);
       },
       onSaturationResetClick: () => {
         elements.saturation.value = "100";
@@ -703,8 +716,10 @@
     video.removeEventListener("timeupdate", videoHandlers.onTimeUpdate);
     video.removeEventListener("loadedmetadata", videoHandlers.onDuration);
     video.removeEventListener("durationchange", videoHandlers.onDuration);
+    isNetflix = false;
     video.removeEventListener("pointermove", onActivity);
     video.removeEventListener("mousemove", onActivity);
+    window.removeEventListener("pointermove", onActivity, true);
 
     bar.removeEventListener("pointermove", onActivity);
     bar.removeEventListener("mousemove", onActivity);
