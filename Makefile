@@ -1,4 +1,4 @@
-.PHONY: test test-build test-clean
+.PHONY: test test-build test-clean caption-model
 
 DOCKER_IMAGE := fill-video-tests
 
@@ -14,3 +14,8 @@ test: test-build
 # Remove the built test image.
 test-clean:
 	docker rmi $(DOCKER_IMAGE) 2>/dev/null || true
+
+# Download the captions engine and models again into extension/vendor/vosk/ (they
+# are committed; use this to refresh them or after changing pinned versions).
+caption-model:
+	./scripts/fetchCaptionModel.sh

@@ -1,4 +1,4 @@
-// The dialog that explains Follow Area when it is turned on. Colors, type and
+// The dialogs that explain Follow Area and Captions when they are first turned on. Colors, type and
 // layout are PereneDialog's, from Perene.SDK (Perene.UI Themes/Controls).
 (function () {
   const FD = (window.__fdExt = window.__fdExt || {});
@@ -138,6 +138,9 @@
       background: none;
       color: var(--text-strong);
     }
+    a {
+      color: var(--focus);
+    }
     :focus-visible {
       outline: 3px solid var(--focus);
       outline-offset: 2px;
@@ -164,27 +167,24 @@
 
   // Resolves to whether the viewer wants to go on. It belongs to `parent`, and
   // goes away with it.
-  function showFollowHelp(parent) {
-    if (FD.settings.current.hideFollowHelp) return Promise.resolve(true);
+  // `help` gives the role, title, steps, note and the setting that hides it.
+  function showHelp(parent, help) {
+    if (FD.settings.current[help.hideSetting]) return Promise.resolve(true);
     addFonts();
     const host = document.createElement("div");
-    host.setAttribute("data-fd-role", "follow-help");
+    host.setAttribute("data-fd-role", help.role);
     parent.appendChild(host);
     const root = host.attachShadow({ mode: "open" });
     root.innerHTML = `
       <style>${STYLE}</style>
       <dialog aria-labelledby="title">
         <header>
-          <h2 id="title">Follow a person</h2>
+          <h2 id="title">${help.title}</h2>
           <button type="button" value="close" aria-label="Close">✕</button>
         </header>
         <main>
-          <ol>
-            <li>Draw a box around a person, with their face inside it.</li>
-            <li>The view moves left and right to keep them in the middle.</li>
-            <li>To follow someone else, draw a new box. To stop, click the button again.</li>
-          </ol>
-          <p>Faces are found on your device. Nothing is saved or sent.</p>
+          <ol>${help.steps.map((step) => `<li>${step}</li>`).join("")}</ol>
+          <p>${help.note}</p>
           <label><input type="checkbox" />Don't show me again</label>
         </main>
         <footer><button type="button" value="start" autofocus>Got it</button></footer>
@@ -214,7 +214,7 @@
       dialog.addEventListener("close", () => {
         const start = dialog.returnValue === "start";
         if (start && root.querySelector("input").checked) {
-          FD.settings.save({ hideFollowHelp: true });
+          FD.settings.save({ [help.hideSetting]: true });
         }
         host.remove();
         resolve(start);
@@ -223,5 +223,32 @@
     });
   }
 
-  FD.showFollowHelp = showFollowHelp;
+  FD.showFollowHelp = (parent) =>
+    showHelp(parent, {
+      role: "follow-help",
+      title: "Follow a person",
+      steps: [
+        "Draw a box around a person, with their face inside it.",
+        "The view moves left and right to keep them in the middle.",
+        "To follow someone else, draw a new box. To stop, click the button again.",
+      ],
+      note: "Faces are found on your device. Nothing is saved or sent.",
+      hideSetting: "hideFollowHelp",
+    });
+
+  FD.showCaptionHelp = (parent) =>
+    showHelp(parent, {
+      role: "caption-help",
+      title: "Captions",
+      steps: [
+        "Captions follow the language that is spoken, so it has to be chosen first.",
+        "Pick it in the menu beside the CC button (EN, JA, ES or PT) while captions are on.",
+        "The language you pick is used next time too. You can also set it in the extension's menu, on the Captions tab.",
+      ],
+      note:
+        "Speech is recognized on your device by Vosk's small models, which know a fixed list of words for each language. " +
+        "Names and words from other languages (for example English words in Portuguese speech) can come out as a similar word. " +
+        'Nothing is saved or sent. <a href="https://alphacephei.com/vosk/" target="_blank" rel="noopener noreferrer">About the models</a>',
+      hideSetting: "hideCaptionHelp",
+    });
 })();

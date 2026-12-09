@@ -11,7 +11,14 @@
     playerIcons: "--fd-icon",
     playerBorder: "--fd-border",
   };
+  // Caption color fields, and the preview variable each one sets.
+  const CAPTION_COLORS = {
+    captionColor: "--fd-caption-color",
+    captionOutline: "--fd-caption-outline",
+  };
+  const CAPTION_DEFAULTS = { captionColor: "#ffd400", captionOutline: "#000000" };
   const tabs = [...document.querySelectorAll('[role="tab"]')];
+  const captionPreview = byId("caption-preview");
   const preview = byId("player-preview");
   let site = null;
 
@@ -38,8 +45,33 @@
 
   function setInvalid(name, invalid) {
     byId(name).setAttribute("aria-invalid", invalid);
-    const anyInvalid = Object.keys(COLORS).some((n) => byId(n).ariaInvalid === "true");
-    byId("hex-error").textContent = anyInvalid ? "Enter six digits, like #2F7A4F." : "";
+    const [group, errorId] =
+      name in CAPTION_COLORS ? [CAPTION_COLORS, "caption-hex-error"] : [COLORS, "hex-error"];
+    const anyInvalid = Object.keys(group).some((n) => byId(n).ariaInvalid === "true");
+    byId(errorId).textContent = anyInvalid ? "Enter six digits, like #2F7A4F." : "";
+  }
+
+  function renderColorFields(names) {
+    for (const name of names) {
+      const input = byId(name);
+      byId(name + "-picker").value = settings.current[name];
+      // Leave text alone while it is being typed or corrected.
+      if (input !== document.activeElement && input.ariaInvalid !== "true") {
+        input.value = settings.current[name].toUpperCase();
+      }
+    }
+  }
+
+  function renderCaptions() {
+    const current = settings.current;
+    byId("caption-language").value = current.captionLanguage;
+    document.querySelectorAll('[name="caption-size"]').forEach((radio) => {
+      radio.checked = radio.value === current.captionSize;
+    });
+    captionPreview.dataset.size = current.captionSize;
+    byId("caption-box").checked = current.captionBox;
+    captionPreview.classList.toggle("has-box", current.captionBox);
+    renderColorFields(Object.keys(CAPTION_COLORS));
   }
 
   function renderPlayer() {
@@ -51,14 +83,7 @@
       radio.checked = radio.value === playerTheme;
     });
     byId("custom-colors").hidden = playerTheme !== "custom";
-    for (const name of Object.keys(COLORS)) {
-      const input = byId(name);
-      byId(name + "-picker").value = settings.current[name];
-      // Leave text alone while it is being typed or corrected.
-      if (input !== document.activeElement && input.ariaInvalid !== "true") {
-        input.value = settings.current[name].toUpperCase();
-      }
-    }
+    renderColorFields(Object.keys(COLORS));
   }
 
   function renderSites() {
@@ -99,12 +124,16 @@
       showLevel(name);
     }
     renderPlayer();
+    renderCaptions();
     renderSites();
   }
 
   byId("site-enabled").addEventListener("change", (e) => setSiteEnabled(site, e.target.checked));
   byId("start-muted").addEventListener("change", (e) =>
     settings.save({ startMuted: e.target.checked })
+  );
+  byId("caption-box").addEventListener("change", (e) =>
+    settings.save({ captionBox: e.target.checked })
   );
   byId("show-follow-box").addEventListener("change", (e) =>
     settings.save({ showFollowBox: e.target.checked })
@@ -122,7 +151,8 @@
     tab.addEventListener("click", () => selectTab(tab));
     tab.addEventListener("keydown", (e) => {
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-      const other = tabs.find((t) => t !== tab);
+      const step = e.key === "ArrowRight" ? 1 : -1;
+      const other = tabs[(tabs.indexOf(tab) + step + tabs.length) % tabs.length];
       selectTab(other);
       other.focus();
     });
@@ -135,9 +165,25 @@
   byId("playerOpacity").addEventListener("input", (e) =>
     preview.style.setProperty("--fd-opacity", e.target.value + "%")
   );
-  for (const [name, variable] of Object.entries(COLORS)) {
+  settings.applyCaptionStyle(captionPreview);
+  byId("caption-language").addEventListener("change", (e) =>
+    settings.save({ captionLanguage: e.target.value })
+  );
+  document.querySelectorAll('[name="caption-size"]').forEach((radio) =>
+    radio.addEventListener("change", () => settings.save({ captionSize: radio.value }))
+  );
+  byId("caption-colors-reset").addEventListener("click", () => {
+    Object.keys(CAPTION_COLORS).forEach((name) => setInvalid(name, false));
+    settings.save(CAPTION_DEFAULTS);
+  });
+
+  const colorFields = [
+    ...Object.entries(COLORS).map(([name, variable]) => [name, variable, preview]),
+    ...Object.entries(CAPTION_COLORS).map(([name, variable]) => [name, variable, captionPreview]),
+  ];
+  for (const [name, variable, target] of colorFields) {
     const picker = byId(name + "-picker");
-    picker.addEventListener("input", () => preview.style.setProperty(variable, picker.value));
+    picker.addEventListener("input", () => target.style.setProperty(variable, picker.value));
     picker.addEventListener("change", () => {
       setInvalid(name, false);
       settings.save({ [name]: picker.value });

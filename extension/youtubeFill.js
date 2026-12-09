@@ -3,7 +3,9 @@
 // chrome that can end up visible behind or around the filled video instead
 // of staying out of the way — the classic-layout column container, and the
 // masthead's own container/background. Each is restored exactly as found
-// the moment fill exits.
+// the moment fill exits. While our own captions are on (captions.js marks the
+// video fd-captions-on), YouTube's caption window is hidden the same way, so
+// captions never show twice.
 (function () {
   const TARGET_SELECTORS = [
     "#columns.style-scope.ytd-watch-flexy, #columns",
@@ -11,39 +13,47 @@
     "#background.style-scope.ytd-masthead",
   ];
   const FILLED_SELECTOR = ".fd-fill-active";
+  const CAPTION_SELECTORS = [".ytp-caption-window-container"];
+  const CAPTIONS_ON_SELECTOR = ".fd-captions-on";
 
-  let hidden = null; // [{ el, prevDisplay }] while active, else null
+  // [{ el, prevDisplay }] while hidden, else null
+  const groups = {
+    page: { selectors: TARGET_SELECTORS, when: FILLED_SELECTOR, hidden: null },
+    captions: { selectors: CAPTION_SELECTORS, when: CAPTIONS_ON_SELECTOR, hidden: null },
+  };
 
-  function applyHide() {
-    if (hidden) return;
-    hidden = [];
-    TARGET_SELECTORS.forEach((selector) => {
+  function applyHide(group) {
+    if (group.hidden) return;
+    group.hidden = [];
+    group.selectors.forEach((selector) => {
       const el = document.querySelector(selector);
       if (!el) return;
-      hidden.push({ el, prevDisplay: el.style.display });
+      group.hidden.push({ el, prevDisplay: el.style.display });
       el.style.setProperty("display", "none", "important");
     });
   }
 
-  function removeHide() {
-    if (!hidden) return;
-    hidden.forEach(({ el, prevDisplay }) => {
+  function removeHide(group) {
+    if (!group.hidden) return;
+    group.hidden.forEach(({ el, prevDisplay }) => {
       if (prevDisplay) {
         el.style.display = prevDisplay;
       } else {
         el.style.removeProperty("display");
       }
     });
-    hidden = null;
+    group.hidden = null;
   }
 
   function sync() {
-    if (document.querySelector(FILLED_SELECTOR)) applyHide();
-    else removeHide();
+    Object.values(groups).forEach((group) => {
+      if (document.querySelector(group.when)) applyHide(group);
+      else removeHide(group);
+    });
   }
 
   // No direct enter/exit hook is exposed by fillTab.js, so this watches for
-  // the same .fd-fill-active class it toggles — consistent with how
+  // the same .fd-fill-active class it toggles (and captions.js's .fd-captions-on) — consistent with how
   // fillTab.js itself self-heals against class/style stripping.
   const observer = new MutationObserver(sync);
   observer.observe(document.documentElement, {

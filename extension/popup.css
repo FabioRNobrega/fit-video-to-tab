@@ -360,7 +360,8 @@ input[type="text"]:focus {
 input[type="text"][aria-invalid="true"] {
   border-color: var(--danger);
 }
-#hex-error {
+#hex-error,
+.hex-error {
   margin: 4px 0 0;
   color: var(--danger);
   font-size: 13px;
@@ -409,4 +410,45 @@ footer p {
 footer .credits {
   margin-top: 4px;
   font-size: 11px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+select {
+  height: 30px;
+  padding: 2px 8px;
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-strong);
+  font: inherit;
+}
+select:hover {
+  border-color: var(--border-strong);
+}
+#caption-colors-reset {
+  margin-top: 8px;
+}
+#caption-preview {
+  margin: 0;
+  padding: 12px 8px;
+  color: var(--fd-caption-color);
+  font: 600 22px / 1.25 system-ui, sans-serif;
+  text-align: center;
+  -webkit-text-stroke: 0.14em var(--fd-caption-outline);
+  paint-order: stroke fill;
+}
+#caption-preview[data-size="small"] {
+  font-size: 17px;
+}
+#caption-preview[data-size="large"] {
+  font-size: 28px;
+}
+#caption-preview.has-box {
+  width: fit-content;
+  margin: 12px auto;
+  padding: 0 0.3em;
+  background: rgba(8, 8, 8, 0.75);
 }

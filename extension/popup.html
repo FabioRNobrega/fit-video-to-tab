@@ -15,6 +15,7 @@
     <div role="tablist" aria-label="Settings">
       <button type="button" role="tab" id="general-tab" aria-controls="general-panel" aria-selected="true">General</button>
       <button type="button" role="tab" id="player-tab" aria-controls="player-panel" aria-selected="false" tabindex="-1">Player</button>
+      <button type="button" role="tab" id="captions-tab" aria-controls="captions-panel" aria-selected="false" tabindex="-1">Captions</button>
     </div>
 
     <main>
@@ -116,6 +117,55 @@
               </svg>
               0:42 / 3:10
             </div>
+          </div>
+        </section>
+      </div>
+
+      <div role="tabpanel" id="captions-panel" aria-labelledby="captions-tab" hidden>
+        <section aria-labelledby="captions-title">
+          <h2 id="captions-title">Captions</h2>
+          <p class="note">Turn captions on with the CC button while a video is fitted, and pick the spoken language in the menu beside it. This is the language captions start in. Speech is recognized on this device; nothing is sent or saved.</p>
+          <div class="field">
+            <label for="caption-language">Spoken language</label>
+            <select id="caption-language">
+              <option value="en">English</option>
+              <option value="ja">Japanese</option>
+              <option value="es">Spanish</option>
+              <option value="pt">Portuguese</option>
+            </select>
+          </div>
+        </section>
+        <fieldset>
+          <legend>Caption size</legend>
+          <div class="segments">
+            <label><input type="radio" name="caption-size" value="small" /><span>Small</span></label>
+            <label><input type="radio" name="caption-size" value="medium" /><span>Medium</span></label>
+            <label><input type="radio" name="caption-size" value="large" /><span>Large</span></label>
+          </div>
+        </fieldset>
+        <section>
+          <h2>Caption colors</h2>
+          <div class="color">
+            <label for="captionColor">Text</label>
+            <input type="color" id="captionColor-picker" aria-label="Pick text color" />
+            <input type="text" id="captionColor" aria-describedby="caption-hex-error" autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="color">
+            <label for="captionOutline">Outline</label>
+            <input type="color" id="captionOutline-picker" aria-label="Pick outline color" />
+            <input type="text" id="captionOutline" aria-describedby="caption-hex-error" autocomplete="off" spellcheck="false" />
+          </div>
+          <label class="row">
+            <span>Dark box behind captions</span>
+            <input type="checkbox" role="switch" id="caption-box" />
+          </label>
+          <p id="caption-hex-error" class="hex-error" role="alert"></p>
+          <button type="button" id="caption-colors-reset">Reset colors</button>
+        </section>
+        <section aria-labelledby="caption-preview-title">
+          <h2 id="caption-preview-title">Preview</h2>
+          <div class="checkerboard">
+            <p id="caption-preview">Learn anything, in any language.</p>
           </div>
         </section>
       </div>

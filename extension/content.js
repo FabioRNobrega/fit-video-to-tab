@@ -124,7 +124,9 @@
     let providerPlacement = null;
     let providerFilled = false;
     function syncVisibility() {
-      const visible = FD.netflixFill?.isWatch() ? providerPlacement : isHovering;
+      const visible = FD.netflixFill?.isWatch()
+        ? providerPlacement
+        : isHovering || !!FD.tedFill?.alwaysVisible(video);
       fillBtn.hidden = isFilled || !visible || !FD.settings.isEnabledHere();
     }
 

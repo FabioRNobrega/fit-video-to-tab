@@ -1,0 +1,27 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>TED talk fixture</title>
+</head>
+<body>
+  <!-- The talk player's shape on ted.com talk pages (seen live, 2026-12-08):
+       the talk's <video id="video"> is a direct child of media-chrome's
+       <media-controller id="video-player-container">, beside an ad container
+       holding the ad player's own hidden <video>s. While the pre-roll ad plays,
+       Google's ad frame covers the video and swallows every pointer event, so
+       the Fill button must show without hover (tedFill.js). Served at
+       https://www.ted.com by the test. -->
+  <div class="w-full sticky top-0 z-20 aspect-video" style="position: sticky; top: 0; z-index: 20; width: 640px">
+    <div class="relative z-[2] size-full" style="position: relative; z-index: 2">
+      <media-controller id="video-player-container" style="display: block; width: 640px; height: 360px">
+        <div id="ad-container" style="position: absolute; inset: 0; pointer-events: none">
+          <div><div><video width="0" height="0"></video></div></div>
+        </div>
+        <video id="video" width="640" height="360"></video>
+      </media-controller>
+    </div>
+  </div>
+  <video id="other" width="320" height="180"></video>
+</body>
+</html>

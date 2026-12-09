@@ -43,6 +43,7 @@ After editing any file in `extension/`, go to `chrome://extensions` and click th
 3. Click it — the video fills the tab, cropped via `object-fit: cover`, while the browser's own chrome (tabs, address bar) stays visible. Move the pointer over the video to reveal the bottom control bar (play/pause, mute, scrub, standard repeat, A/B loop, exit); it fades out again after a couple of seconds of no movement.
 4. Drag left/right on the filled video (mouse, touch, or pen) to pan the cropped content horizontally. Use the zoom bar at the top to zoom in up to 300%, then drag in any direction.
    To keep someone in view as they move, turn on **Follow Area** in the control bar and draw a box around them; the view pans sideways by itself.
+   Click the **CC** button in the control bar to turn on captions. Speech is recognized on your computer by Vosk and rolls up word by word as it is said, like YouTube's captions, so captions keep up even on low-power computers; nothing is sent or saved. Choose the spoken language (English, Japanese, Spanish or Portuguese; English by default) in the menu beside the CC button; the first time, a short dialog explains this. Change the default language, caption size, colors and the dark box behind captions in the toolbar menu's **Captions** tab.
 5. Press `Escape` or click the bar's Exit button to return to the normal in-page view — the crop resets to center and the floating Fill icon reappears for next time.
 
 ---
@@ -114,6 +115,8 @@ It loads `extension/settings.js`, `extension/ancestorOverrides.js`, `extension/f
 | Ancestor-stop heuristic untested broadly | "Stop at the first ancestor containing more than one `<video>`" is light-DOM-only | Fixed the observed x.com case but hasn't been verified against every page structure |
 | Closed Shadow DOM videos undiscoverable | Hard browser restriction | Not something a content script can bypass |
 | Limited cross-origin iframe support | Only Reddit's known embed providers (RedGIFs, best-effort Imgur/Streamable) | Arbitrary third-party embeds on other sites aren't covered |
+| Captions can't read some videos | DRM (Netflix) and cross-origin videos without CORS give `captureStream()` no audio | Shows "Can't caption this video"; YouTube still needs manual confirmation |
+| Captions need the language chosen | Vosk has no language detection | Pick it in the menu beside CC; captions are lowercase without punctuation, and accuracy is below large cloud models |
 | Drag-to-reposition constraints | Horizontal-only at 100% zoom | Available on the generic path and RedGIF Reddit embeds; vertical dragging needs zoom above 100% |
 
 ---
