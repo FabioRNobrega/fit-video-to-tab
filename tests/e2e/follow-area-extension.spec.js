@@ -46,6 +46,8 @@ test("the installed extension can find faces, entirely locally", async () => {
     });
     await page.locator("#v1").hover();
     await page.locator('[data-fd-role="fill"]').click();
+    // A fresh install asks for the interface language on the first fill.
+    await page.getByRole("button", { name: "Continue" }).click();
     await page.mouse.move(600, 300);
     await page.mouse.move(610, 300);
     await page.locator('[data-fd-role="follow-area"]').click();

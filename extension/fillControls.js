@@ -349,28 +349,66 @@
   function updatePlayPauseIcon() {
     const paused = activeVideo.paused;
     elements.playPause.innerHTML = paused ? FD.ICONS.play : FD.ICONS.pause;
-    elements.playPause.setAttribute("aria-label", paused ? "Play" : "Pause");
+    elements.playPause.setAttribute("aria-label", FD.t(paused ? "controls.play" : "controls.pause"));
   }
 
   function updateMuteIcon() {
     const { muted } = activeVideo;
     elements.mute.innerHTML = muted ? FD.ICONS.muted : FD.ICONS.volume;
-    elements.mute.setAttribute("aria-label", muted ? "Unmute" : "Mute");
+    elements.mute.setAttribute("aria-label", FD.t(muted ? "controls.unmute" : "controls.mute"));
   }
 
   function updateFollowArea(on) {
     elements.followArea.classList.toggle("is-active", on);
     elements.followArea.setAttribute("aria-pressed", String(on));
-    elements.followArea.title = on ? "Disable Face Tracking" : "Enable Face Tracking";
+    elements.followArea.title = FD.t(on ? "controls.followOff" : "controls.followOn");
   }
 
   function updateCaptions(on) {
     if (!elements) return;
     elements.captions.classList.toggle("is-active", on);
     elements.captions.setAttribute("aria-pressed", String(on));
-    elements.captions.title = on ? "Turn off captions" : "Turn on captions";
+    elements.captions.title = FD.t(on ? "controls.captionsOff" : "controls.captionsOn");
     elements.captionLanguage.hidden = !on;
     elements.captionLanguage.value = FD.settings.current.captionLanguage;
+  }
+
+  // Text that doesn't change with the video's state, in the interface language.
+  const STATIC_LABELS = {
+    scrub: "controls.position",
+    speed: "controls.speed",
+    skipBack: "controls.back",
+    skipForward: "controls.forward",
+    repeat: "controls.repeat",
+    markerA: "controls.markerA",
+    markerB: "controls.markerB",
+    abLoop: "controls.abLoop",
+    clearLoop: "controls.clearLoop",
+    captions: "controls.captions",
+    captionLanguage: "popup.spokenLanguage",
+    followArea: "controls.followArea",
+    exit: "controls.exit",
+    saturation: "controls.saturation",
+    brightness: "controls.brightness",
+    zoom: "controls.zoom",
+    saturationReset: "controls.reset.saturation",
+    brightnessReset: "controls.reset.brightness",
+    zoomReset: "controls.reset.zoom",
+  };
+
+  function applyLabels() {
+    for (const [name, key] of Object.entries(STATIC_LABELS)) {
+      elements[name].setAttribute("aria-label", FD.t(key));
+    }
+    for (const name of ["captionLanguage", "saturationReset", "brightnessReset", "zoomReset"]) {
+      elements[name].title = FD.t(STATIC_LABELS[name]);
+    }
+    updatePlayPauseIcon();
+    updateMuteIcon();
+    updateFollowArea(elements.followArea.getAttribute("aria-pressed") === "true");
+    elements.captions.title = FD.t(
+      elements.captions.getAttribute("aria-pressed") === "true" ? "controls.captionsOff" : "controls.captionsOn"
+    );
   }
 
   // The first time, a dialog says how to choose the spoken language.
@@ -615,8 +653,7 @@
     elements.captions.hidden = !FD.toggleCaptions;
     captionShadow = shadow;
     elements.exit.innerHTML = FD.ICONS.fullscreenExit;
-    updatePlayPauseIcon();
-    updateMuteIcon();
+    applyLabels();
     updateSpeedSelect();
     elements.saturation.value = defaults.saturation;
     elements.brightness.value = defaults.brightness;
@@ -625,6 +662,8 @@
     applyZoom();
     syncDuration();
     refreshLoopButtons();
+    // Before the first choice, ask for the interface language over the video.
+    if (defaults.uiLanguage === null && FD.showLanguagePicker) FD.showLanguagePicker(shadow);
 
     videoHandlers = {
       onPlayPause: updatePlayPauseIcon,
@@ -820,6 +859,9 @@
     isDraggingScrub = false;
     isOverControls = false;
   }
+
+  // A language chosen while the bar is open relabels it at once.
+  if (FD.i18n) FD.i18n.onChange(() => elements && applyLabels());
 
   FD.attachControls = attachControls;
   FD.detachControls = detachControls;

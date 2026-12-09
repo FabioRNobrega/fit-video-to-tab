@@ -20,11 +20,6 @@
   const SHOW_SECONDS = 4; // a caption with nothing newer disappears after this
   const MESSAGE_MS = 4000;
 
-  const MESSAGES = {
-    loading: "Loading captions…",
-    unavailable: "Captions unavailable",
-    blocked: "Can't caption this video",
-  };
 
   let styleInjected = false;
   let session = null;
@@ -155,7 +150,7 @@
   function showMessage(key) {
     if (!session) return;
     session.layer.classList.add("is-message");
-    session.text.textContent = MESSAGES[key];
+    session.text.textContent = FD.t("captions." + key);
     session.layer.hidden = false;
     session.cue = null;
     session.lines = [];
@@ -181,7 +176,7 @@
   function showNote(shadow, key) {
     const note = buildLayer(shadow);
     note.layer.classList.add("is-message");
-    note.text.textContent = MESSAGES[key];
+    note.text.textContent = FD.t("captions." + key);
     note.layer.hidden = false;
     setTimeout(() => note.release(), MESSAGE_MS);
   }

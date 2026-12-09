@@ -2,7 +2,10 @@ const { test, expect } = require("@playwright/test");
 const path = require("path");
 
 const root = path.join(__dirname, "../..");
-const scripts = require("../../extension/manifest.json").content_scripts[0].js;
+// The <all_urls> entry, which loads content.js.
+const scripts = require("../../extension/manifest.json").content_scripts.find((entry) =>
+  entry.js.includes("content.js")
+).js;
 
 test.beforeEach(async ({ page }) => {
   await page.route("https://www.netflix.com/**", (route) => route.fulfill({

@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Fit Video to Tab"
+  },
+  "extShortName": {
+    "message": "Fit Video"
+  },
+  "extDescription": {
+    "message": "Enmarca el momento. Amplía cualquier video para llenar la pestaña y olvídate del desorden: en YouTube, Reddit, X y más."
+  },
+  "extActionTitle": {
+    "message": "Fit Video to Tab"
+  }
+}

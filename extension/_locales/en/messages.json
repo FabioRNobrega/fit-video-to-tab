@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Fit Video to Tab"
+  },
+  "extShortName": {
+    "message": "Fit Video"
+  },
+  "extDescription": {
+    "message": "Frame the moment. Instantly expand any video to fill your tab and cut the clutter — on YouTube, Reddit, X, and beyond."
+  },
+  "extActionTitle": {
+    "message": "Fit Video to Tab"
+  }
+}

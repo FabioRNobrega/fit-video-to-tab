@@ -49,6 +49,9 @@
     "}",
   ].join("\n");
   shadow.appendChild(fillBtnStyle);
+  FD.i18n.onChange(() =>
+    shadow.querySelectorAll('[data-fd-role="fill"]').forEach((btn) => btn.setAttribute("aria-label", FD.t("controls.fill")))
+  );
 
   const videoState = new WeakMap(); // video -> { fillBtn, resizeObserver, cleanup }
 
@@ -108,7 +111,7 @@
     fillBtn.type = "button";
     fillBtn.className = "fd-fill-btn";
     fillBtn.dataset.fdRole = "fill";
-    fillBtn.setAttribute("aria-label", "Fill video");
+    fillBtn.setAttribute("aria-label", FD.t("controls.fill"));
     fillBtn.innerHTML = FD.ICONS.fullscreen;
     fillBtn.hidden = true;
     shadow.appendChild(fillBtn);

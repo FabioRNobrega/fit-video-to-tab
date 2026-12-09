@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Fit Video to Tab"
+  },
+  "extShortName": {
+    "message": "Fit Video"
+  },
+  "extDescription": {
+    "message": "その瞬間をフレームに。どんな動画もタブいっぱいに広げて、余計なものを消せます。YouTube、Reddit、X などに対応。"
+  },
+  "extActionTitle": {
+    "message": "Fit Video to Tab"
+  }
+}

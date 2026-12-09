@@ -250,6 +250,9 @@ li span {
 
 .segments {
   display: flex;
+  /* Never narrower than its words: when it doesn't fit beside the legend
+     (longer languages), it moves below it instead of overflowing. */
+  min-width: max-content;
   border: 1px solid var(--border-strong);
   border-radius: 6px;
 }
@@ -451,4 +454,27 @@ select:hover {
   margin: 12px auto;
   padding: 0 0.3em;
   background: rgba(8, 8, 8, 0.75);
+}
+
+/* Interface language (Specs/20261209114939-interface-language-i18n/). */
+.choices b {
+  font-weight: inherit;
+}
+#language-picker {
+  display: grid;
+  gap: 10px;
+  margin: 10px 12px;
+}
+#language-picker[hidden] {
+  display: none;
+}
+#language-picker h2 {
+  margin: 0;
+}
+#picker-languages {
+  grid-template-columns: repeat(2, 1fr);
+}
+#picker-languages span {
+  padding: 10px 4px;
+  font-size: 14px;
 }

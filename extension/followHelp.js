@@ -92,6 +92,18 @@
       border-radius: 4px;
       cursor: pointer;
     }
+    input[type="radio"] {
+      border-radius: 50%;
+    }
+    input[type="radio"]:checked::before {
+      width: 8px;
+      height: 8px;
+      margin: 4.5px auto;
+      border: none;
+      border-radius: 50%;
+      background: #16211b;
+      transform: none;
+    }
     input:checked {
       background: #b98a2e;
       border-color: #b98a2e;
@@ -165,29 +177,24 @@
     });
   }
 
-  // Resolves to whether the viewer wants to go on. It belongs to `parent`, and
-  // goes away with it.
-  // `help` gives the role, title, steps, note and the setting that hides it.
-  function showHelp(parent, help) {
-    if (FD.settings.current[help.hideSetting]) return Promise.resolve(true);
+  // Opens a dialog that belongs to `parent` and goes away with it. `body` and
+  // `footer` are its HTML. Resolves to the dialog's root and returnValue
+  // ("close" when dismissed) once `onClose(root, value)` has run.
+  function openDialog(parent, role, title, body, footer, onClose) {
     addFonts();
     const host = document.createElement("div");
-    host.setAttribute("data-fd-role", help.role);
+    host.setAttribute("data-fd-role", role);
     parent.appendChild(host);
     const root = host.attachShadow({ mode: "open" });
     root.innerHTML = `
       <style>${STYLE}</style>
-      <dialog aria-labelledby="title">
+      <dialog aria-labelledby="title" lang="${FD.i18n.language()}">
         <header>
-          <h2 id="title">${help.title}</h2>
-          <button type="button" value="close" aria-label="Close">✕</button>
+          <h2 id="title">${title}</h2>
+          <button type="button" value="close" aria-label="${FD.t("help.close")}">✕</button>
         </header>
-        <main>
-          <ol>${help.steps.map((step) => `<li>${step}</li>`).join("")}</ol>
-          <p>${help.note}</p>
-          <label><input type="checkbox" />Don't show me again</label>
-        </main>
-        <footer><button type="button" value="start" autofocus>Got it</button></footer>
+        <main>${body}</main>
+        <footer>${footer}</footer>
       </dialog>`;
     const dialog = root.querySelector("dialog");
     const { theme } = FD.settings.current;
@@ -199,7 +206,7 @@
     }
     return new Promise((resolve) => {
       dialog.addEventListener("click", (event) => {
-        if (event.target.value === "start" || event.target.value === "close") {
+        if (event.target.tagName === "BUTTON" && event.target.value) {
           dialog.close(event.target.value);
         } else if (event.target === dialog) {
           const box = dialog.getBoundingClientRect();
@@ -212,43 +219,77 @@
         }
       });
       dialog.addEventListener("close", () => {
-        const start = dialog.returnValue === "start";
-        if (start && root.querySelector("input").checked) {
-          FD.settings.save({ [help.hideSetting]: true });
-        }
+        const value = dialog.returnValue || "close";
+        onClose(root, value);
         host.remove();
-        resolve(start);
+        resolve(value);
       });
       dialog.showModal();
     });
   }
 
+  // Resolves to whether the viewer wants to go on.
+  // `help` gives the role, title, steps, note and the setting that hides it.
+  function showHelp(parent, help) {
+    if (FD.settings.current[help.hideSetting]) return Promise.resolve(true);
+    const body = `
+      <ol>${help.steps.map((step) => `<li>${step}</li>`).join("")}</ol>
+      <p>${help.note}</p>
+      <label><input type="checkbox" />${FD.t("help.dontShow")}</label>`;
+    const footer = `<button type="button" value="start" autofocus>${FD.t("help.gotIt")}</button>`;
+    return openDialog(parent, help.role, help.title, body, footer, (root, value) => {
+      if (value === "start" && root.querySelector("input").checked) {
+        FD.settings.save({ [help.hideSetting]: true });
+      }
+    }).then((value) => value === "start");
+  }
+
   FD.showFollowHelp = (parent) =>
     showHelp(parent, {
       role: "follow-help",
-      title: "Follow a person",
-      steps: [
-        "Draw a box around a person, with their face inside it.",
-        "The view moves left and right to keep them in the middle.",
-        "To follow someone else, draw a new box. To stop, click the button again.",
-      ],
-      note: "Faces are found on your device. Nothing is saved or sent.",
+      title: FD.t("help.follow.title"),
+      steps: [FD.t("help.follow.step1"), FD.t("help.follow.step2"), FD.t("help.follow.step3")],
+      note: FD.t("help.follow.note"),
       hideSetting: "hideFollowHelp",
     });
 
   FD.showCaptionHelp = (parent) =>
     showHelp(parent, {
       role: "caption-help",
-      title: "Captions",
-      steps: [
-        "Captions follow the language that is spoken, so it has to be chosen first.",
-        "Pick it in the menu beside the CC button (EN, JA, ES or PT) while captions are on.",
-        "The language you pick is used next time too. You can also set it in the extension's menu, on the Captions tab.",
-      ],
+      title: FD.t("help.captions.title"),
+      steps: [FD.t("help.captions.step1"), FD.t("help.captions.step2"), FD.t("help.captions.step3")],
       note:
-        "Speech is recognized on your device by Vosk's small models, which know a fixed list of words for each language. " +
-        "Names and words from other languages (for example English words in Portuguese speech) can come out as a similar word. " +
-        'Nothing is saved or sent. <a href="https://alphacephei.com/vosk/" target="_blank" rel="noopener noreferrer">About the models</a>',
+        FD.t("help.captions.note") +
+        ` <a href="https://alphacephei.com/vosk/" target="_blank" rel="noopener noreferrer">${FD.t("help.captions.link")}</a>`,
       hideSetting: "hideCaptionHelp",
     });
+
+  // Asks for the interface language the first time a video is filled. Each
+  // language is written in itself; the browser's is preselected. Closing
+  // without choosing keeps English. Resolves to the saved code.
+  let picking = null;
+  FD.showLanguagePicker = (parent) => {
+    if (picking) return picking;
+    const preselected = FD.i18n.browserLanguage();
+    const body = `
+      <p>${FD.t("picker.intro")}</p>
+      <div role="radiogroup" aria-labelledby="title">${FD.i18n.languages
+        .map(
+          ({ code, name }) =>
+            `<label lang="${code}"><input type="radio" name="language" value="${code}"${
+              code === preselected ? " checked" : ""
+            } />${name}</label>`
+        )
+        .join("")}</div>`;
+    const footer = `<button type="button" value="choose" autofocus>${FD.t("picker.continue")}</button>`;
+    let chosen = "en";
+    picking = openDialog(parent, "language-picker", FD.t("picker.title"), body, footer, (root, value) => {
+      if (value === "choose") chosen = root.querySelector('input[name="language"]:checked').value;
+      FD.settings.save({ uiLanguage: chosen });
+    }).then(() => {
+      picking = null;
+      return chosen;
+    });
+    return picking;
+  };
 })();

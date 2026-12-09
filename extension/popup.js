@@ -1,7 +1,8 @@
 // The toolbar popup: shows FD.settings and saves what the viewer changes.
 // See Specs/20261203114606-settings-menu/.
 (function () {
-  const settings = window.__fdExt.settings;
+  const FD = window.__fdExt;
+  const settings = FD.settings;
   const byId = (id) => document.getElementById(id);
   // Each slider's id is its setting's name; the value is what Reset restores.
   const SLIDERS = { saturation: 100, brightness: 100, zoom: 100, playerOpacity: 75 };
@@ -48,7 +49,7 @@
     const [group, errorId] =
       name in CAPTION_COLORS ? [CAPTION_COLORS, "caption-hex-error"] : [COLORS, "hex-error"];
     const anyInvalid = Object.keys(group).some((n) => byId(n).ariaInvalid === "true");
-    byId(errorId).textContent = anyInvalid ? "Enter six digits, like #2F7A4F." : "";
+    byId(errorId).textContent = anyInvalid ? FD.t("popup.hexError") : "";
   }
 
   function renderColorFields(names) {
@@ -96,8 +97,8 @@
         label.textContent = name;
         const button = document.createElement("button");
         button.type = "button";
-        button.textContent = "Enable";
-        button.setAttribute("aria-label", "Enable " + name);
+        button.textContent = FD.t("popup.enable");
+        button.setAttribute("aria-label", FD.t("popup.enableSite", { name }));
         button.addEventListener("click", () => {
           setSiteEnabled(name, true);
           // The focused button is gone; keep keyboard users in this section.
@@ -109,11 +110,59 @@
     );
   }
 
+  // Text marked with data-i18n, data-i18n-aria and data-i18n-title.
+  function translate() {
+    document.documentElement.lang = FD.i18n.language();
+    document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = FD.t(el.dataset.i18n)));
+    document.querySelectorAll("[data-i18n-aria]").forEach((el) =>
+      el.setAttribute("aria-label", FD.t(el.dataset.i18nAria))
+    );
+    document.querySelectorAll("[data-i18n-title]").forEach((el) => (el.title = FD.t(el.dataset.i18nTitle)));
+  }
+
+  // Each language in its own name, for the first-run picker and the select.
+  function renderLanguages() {
+    const select = byId("ui-language");
+    if (!select.options.length) {
+      select.append(
+        ...FD.i18n.languages.map(({ code, name }) => {
+          const option = new Option(name, code);
+          option.lang = code;
+          return option;
+        })
+      );
+      const preselected = FD.i18n.browserLanguage();
+      byId("picker-languages").append(
+        ...FD.i18n.languages.map(({ code, name }) => {
+          const label = document.createElement("label");
+          label.lang = code;
+          label.innerHTML = '<input type="radio" name="picker-language" /><span></span>';
+          label.querySelector("input").value = code;
+          label.querySelector("input").checked = code === preselected;
+          label.querySelector("span").textContent = name;
+          return label;
+        })
+      );
+    }
+    select.value = FD.i18n.language();
+  }
+
+  // Until a language is chosen, only the picker shows.
+  function renderFirstRun() {
+    const choosing = settings.current.uiLanguage === null;
+    byId("language-picker").hidden = !choosing;
+    document.querySelector('[role="tablist"]').hidden = choosing;
+    document.querySelector("main").hidden = choosing;
+  }
+
   function render() {
     const current = settings.current;
+    translate();
+    renderLanguages();
+    renderFirstRun();
     document.documentElement.dataset.theme = current.theme;
     document.querySelector(`[name="theme"][value="${current.theme}"]`).checked = true;
-    byId("site-name").textContent = site || "This page";
+    byId("site-name").textContent = site || FD.t("popup.thisPage");
     byId("site-enabled").disabled = !site;
     byId("site-enabled").checked = !!site && !current.disabledSites.includes(site);
     byId("site-note").hidden = !!site;
@@ -128,6 +177,11 @@
     renderSites();
   }
 
+  byId("ui-language").addEventListener("change", (e) => settings.save({ uiLanguage: e.target.value }));
+  byId("picker-continue").addEventListener("click", () => {
+    const checked = document.querySelector('[name="picker-language"]:checked');
+    settings.save({ uiLanguage: checked ? checked.value : "en" });
+  });
   byId("site-enabled").addEventListener("change", (e) => setSiteEnabled(site, e.target.checked));
   byId("start-muted").addEventListener("change", (e) =>
     settings.save({ startMuted: e.target.checked })

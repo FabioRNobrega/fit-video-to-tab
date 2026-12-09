@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Fit Video to Tab settings</title>
+    <title data-i18n="popup.title">Fit Video to Tab settings</title>
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body hidden>
@@ -12,104 +12,118 @@
       <span id="version"></span>
     </header>
 
-    <div role="tablist" aria-label="Settings">
-      <button type="button" role="tab" id="general-tab" aria-controls="general-panel" aria-selected="true">General</button>
-      <button type="button" role="tab" id="player-tab" aria-controls="player-panel" aria-selected="false" tabindex="-1">Player</button>
-      <button type="button" role="tab" id="captions-tab" aria-controls="captions-panel" aria-selected="false" tabindex="-1">Captions</button>
+    <section id="language-picker" aria-labelledby="picker-title" hidden>
+      <h2 id="picker-title" data-i18n="picker.title">Choose your language</h2>
+      <p class="note" data-i18n="picker.intro"></p>
+      <div class="choices" role="radiogroup" aria-labelledby="picker-title" id="picker-languages"></div>
+      <button type="button" id="picker-continue" data-i18n="picker.continue">Continue</button>
+    </section>
+
+    <div role="tablist" aria-label="Settings" data-i18n-aria="popup.tabs" hidden>
+      <button type="button" role="tab" id="general-tab" aria-controls="general-panel" aria-selected="true" data-i18n="popup.tab.general">General</button>
+      <button type="button" role="tab" id="player-tab" aria-controls="player-panel" aria-selected="false" tabindex="-1" data-i18n="popup.tab.player">Player</button>
+      <button type="button" role="tab" id="captions-tab" aria-controls="captions-panel" aria-selected="false" tabindex="-1" data-i18n="popup.tab.captions">Captions</button>
     </div>
 
-    <main>
+    <main hidden>
       <div role="tabpanel" id="general-panel" aria-labelledby="general-tab">
+        <section>
+          <div class="field">
+            <label for="ui-language" data-i18n="popup.uiLanguage">Interface language</label>
+            <select id="ui-language"></select>
+          </div>
+        </section>
+
         <section aria-labelledby="site-name">
           <h2 id="site-name"></h2>
           <label class="row">
-            <span>Fit videos on this site</span>
+            <span data-i18n="popup.siteEnabled">Fit videos on this site</span>
             <input type="checkbox" role="switch" id="site-enabled" />
           </label>
-          <p id="site-note" class="note" hidden>Videos can't be fitted on this page.</p>
+          <p id="site-note" class="note" hidden data-i18n="popup.siteNote">Videos can't be fitted on this page.</p>
         </section>
 
         <section aria-labelledby="defaults-title">
-          <h2 id="defaults-title">When a video is fitted</h2>
+          <h2 id="defaults-title" data-i18n="popup.defaults">When a video is fitted</h2>
           <label class="row">
-            <span>Start muted</span>
+            <span data-i18n="popup.startMuted">Start muted</span>
             <input type="checkbox" role="switch" id="start-muted" />
           </label>
           <div class="slider">
-            <label for="saturation">Saturation</label>
+            <label for="saturation" data-i18n="popup.saturation">Saturation</label>
             <input type="range" id="saturation" min="0" max="300" step="5" />
             <output id="saturation-value" for="saturation"></output>
-            <button type="button" id="saturation-reset" aria-label="Reset saturation">Reset</button>
+            <button type="button" id="saturation-reset" aria-label="Reset saturation" data-i18n-aria="popup.reset.saturation" data-i18n="popup.reset">Reset</button>
           </div>
           <div class="slider">
-            <label for="brightness">Brightness</label>
+            <label for="brightness" data-i18n="popup.brightness">Brightness</label>
             <input type="range" id="brightness" min="0" max="200" step="5" />
             <output id="brightness-value" for="brightness"></output>
-            <button type="button" id="brightness-reset" aria-label="Reset brightness">Reset</button>
+            <button type="button" id="brightness-reset" aria-label="Reset brightness" data-i18n-aria="popup.reset.brightness" data-i18n="popup.reset">Reset</button>
           </div>
           <div class="slider">
-            <label for="zoom">Zoom</label>
+            <label for="zoom" data-i18n="popup.zoom">Zoom</label>
             <input type="range" id="zoom" min="100" max="300" step="5" />
             <output id="zoom-value" for="zoom"></output>
-            <button type="button" id="zoom-reset" aria-label="Reset zoom">Reset</button>
+            <button type="button" id="zoom-reset" aria-label="Reset zoom" data-i18n-aria="popup.reset.zoom" data-i18n="popup.reset">Reset</button>
           </div>
-          <label class="row" title="Green: following. Orange: searching. Red: lost.">
-            <span>Show face tracking box (debug)</span>
+          <label class="row" title="Green: following. Orange: searching. Red: lost." data-i18n-title="popup.followBoxHint">
+            <span data-i18n="popup.followBox">Show face tracking box (debug)</span>
             <input type="checkbox" role="switch" id="show-follow-box" />
           </label>
         </section>
 
         <section aria-labelledby="sites-title">
-          <h2 id="sites-title" tabindex="-1">Disabled sites</h2>
+          <h2 id="sites-title" tabindex="-1" data-i18n="popup.sites">Disabled sites</h2>
           <ul id="disabled-sites"></ul>
-          <p id="no-sites" class="note">No disabled sites.</p>
+          <p id="no-sites" class="note" data-i18n="popup.noSites">No disabled sites.</p>
         </section>
 
         <fieldset>
-          <legend>Theme</legend>
+          <legend data-i18n="popup.theme">Theme</legend>
           <div class="segments">
-            <label><input type="radio" name="theme" value="system" /><span>System</span></label>
-            <label><input type="radio" name="theme" value="light" /><span>Light</span></label>
-            <label><input type="radio" name="theme" value="dark" /><span>Dark</span></label>
+            <label><input type="radio" name="theme" value="system" /><span data-i18n="popup.theme.system">System</span></label>
+            <label><input type="radio" name="theme" value="light" /><span data-i18n="popup.theme.light">Light</span></label>
+            <label><input type="radio" name="theme" value="dark" /><span data-i18n="popup.theme.dark">Dark</span></label>
           </div>
         </fieldset>
       </div>
 
       <div role="tabpanel" id="player-panel" aria-labelledby="player-tab" hidden>
         <section>
-          <h2 id="player-title">Player colors</h2>
+          <h2 id="player-title" data-i18n="popup.playerColors">Player colors</h2>
           <div class="choices" role="radiogroup" aria-labelledby="player-title">
-            <label><input type="radio" name="player-theme" value="black" /><span><i class="swatch"></i>Black &amp; white</span></label>
+            <label><input type="radio" name="player-theme" value="black" /><span><i class="swatch"></i><b data-i18n="popup.player.black">Black &amp; white</b></span></label>
             <label><input type="radio" name="player-theme" value="perene" /><span><i class="swatch"></i>Perene</span></label>
-            <label><input type="radio" name="player-theme" value="custom" /><span><i class="swatch"></i>Custom</span></label>
+            <label><input type="radio" name="player-theme" value="custom" /><span><i class="swatch"></i><b data-i18n="popup.player.custom">Custom</b></span></label>
           </div>
           <div id="custom-colors" hidden>
             <div class="color">
-              <label for="playerBackground">Background</label>
-              <input type="color" id="playerBackground-picker" aria-label="Pick background color" />
+              <label for="playerBackground" data-i18n="popup.background">Background</label>
+              <input type="color" id="playerBackground-picker" aria-label="Pick background color" data-i18n-aria="popup.pick.background" />
               <input type="text" id="playerBackground" aria-describedby="hex-error" autocomplete="off" spellcheck="false" />
             </div>
             <div class="color">
-              <label for="playerIcons">Icons</label>
-              <input type="color" id="playerIcons-picker" aria-label="Pick icons color" />
+              <label for="playerIcons" data-i18n="popup.icons">Icons</label>
+              <input type="color" id="playerIcons-picker" aria-label="Pick icons color" data-i18n-aria="popup.pick.icons" />
               <input type="text" id="playerIcons" aria-describedby="hex-error" autocomplete="off" spellcheck="false" />
             </div>
             <div class="color">
-              <label for="playerBorder">Borders</label>
-              <input type="color" id="playerBorder-picker" aria-label="Pick borders color" />
+              <label for="playerBorder" data-i18n="popup.borders">Borders</label>
+              <input type="color" id="playerBorder-picker" aria-label="Pick borders color" data-i18n-aria="popup.pick.borders" />
               <input type="text" id="playerBorder" aria-describedby="hex-error" autocomplete="off" spellcheck="false" />
             </div>
             <p id="hex-error" role="alert"></p>
           </div>
           <div class="slider">
-            <label for="playerOpacity">Opacity</label>
+            <label for="playerOpacity" data-i18n="popup.opacity">Opacity</label>
             <input type="range" id="playerOpacity" min="30" max="100" step="5" />
             <output id="playerOpacity-value" for="playerOpacity"></output>
-            <button type="button" id="playerOpacity-reset" aria-label="Reset opacity">Reset</button>
+            <button type="button" id="playerOpacity-reset" aria-label="Reset opacity" data-i18n-aria="popup.reset.opacity" data-i18n="popup.reset">Reset</button>
           </div>
         </section>
         <section aria-labelledby="preview-title">
-          <h2 id="preview-title">Preview</h2>
+          <h2 id="preview-title" data-i18n="popup.preview">Preview</h2>
           <div class="checkerboard">
             <div id="player-preview">
               <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
@@ -123,49 +137,49 @@
 
       <div role="tabpanel" id="captions-panel" aria-labelledby="captions-tab" hidden>
         <section aria-labelledby="captions-title">
-          <h2 id="captions-title">Captions</h2>
-          <p class="note">Turn captions on with the CC button while a video is fitted, and pick the spoken language in the menu beside it. This is the language captions start in. Speech is recognized on this device; nothing is sent or saved.</p>
+          <h2 id="captions-title" data-i18n="popup.captions">Captions</h2>
+          <p class="note" data-i18n="popup.captionsNote">Turn captions on with the CC button while a video is fitted, and pick the spoken language in the menu beside it. This is the language captions start in. Speech is recognized on this device; nothing is sent or saved.</p>
           <div class="field">
-            <label for="caption-language">Spoken language</label>
+            <label for="caption-language" data-i18n="popup.spokenLanguage">Spoken language</label>
             <select id="caption-language">
-              <option value="en">English</option>
-              <option value="ja">Japanese</option>
-              <option value="es">Spanish</option>
-              <option value="pt">Portuguese</option>
+              <option value="en" data-i18n="language.en">English</option>
+              <option value="ja" data-i18n="language.ja">Japanese</option>
+              <option value="es" data-i18n="language.es">Spanish</option>
+              <option value="pt" data-i18n="language.pt">Portuguese</option>
             </select>
           </div>
         </section>
         <fieldset>
-          <legend>Caption size</legend>
+          <legend data-i18n="popup.captionSize">Caption size</legend>
           <div class="segments">
-            <label><input type="radio" name="caption-size" value="small" /><span>Small</span></label>
-            <label><input type="radio" name="caption-size" value="medium" /><span>Medium</span></label>
-            <label><input type="radio" name="caption-size" value="large" /><span>Large</span></label>
+            <label><input type="radio" name="caption-size" value="small" /><span data-i18n="popup.size.small">Small</span></label>
+            <label><input type="radio" name="caption-size" value="medium" /><span data-i18n="popup.size.medium">Medium</span></label>
+            <label><input type="radio" name="caption-size" value="large" /><span data-i18n="popup.size.large">Large</span></label>
           </div>
         </fieldset>
         <section>
-          <h2>Caption colors</h2>
+          <h2 data-i18n="popup.captionColors">Caption colors</h2>
           <div class="color">
-            <label for="captionColor">Text</label>
-            <input type="color" id="captionColor-picker" aria-label="Pick text color" />
+            <label for="captionColor" data-i18n="popup.text">Text</label>
+            <input type="color" id="captionColor-picker" aria-label="Pick text color" data-i18n-aria="popup.pick.text" />
             <input type="text" id="captionColor" aria-describedby="caption-hex-error" autocomplete="off" spellcheck="false" />
           </div>
           <div class="color">
-            <label for="captionOutline">Outline</label>
-            <input type="color" id="captionOutline-picker" aria-label="Pick outline color" />
+            <label for="captionOutline" data-i18n="popup.outline">Outline</label>
+            <input type="color" id="captionOutline-picker" aria-label="Pick outline color" data-i18n-aria="popup.pick.outline" />
             <input type="text" id="captionOutline" aria-describedby="caption-hex-error" autocomplete="off" spellcheck="false" />
           </div>
           <label class="row">
-            <span>Dark box behind captions</span>
+            <span data-i18n="popup.captionBox">Dark box behind captions</span>
             <input type="checkbox" role="switch" id="caption-box" />
           </label>
           <p id="caption-hex-error" class="hex-error" role="alert"></p>
-          <button type="button" id="caption-colors-reset">Reset colors</button>
+          <button type="button" id="caption-colors-reset" data-i18n="popup.resetColors">Reset colors</button>
         </section>
         <section aria-labelledby="caption-preview-title">
-          <h2 id="caption-preview-title">Preview</h2>
+          <h2 id="caption-preview-title" data-i18n="popup.preview">Preview</h2>
           <div class="checkerboard">
-            <p id="caption-preview">Learn anything, in any language.</p>
+            <p id="caption-preview" data-i18n="popup.captionSample">Learn anything, in any language.</p>
           </div>
         </section>
       </div>
@@ -177,13 +191,18 @@
           <path d="M5.338 1.59a61 61 0 0 0-2.837.856.48.48 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.7 10.7 0 0 0 2.287 2.233c.346.244.652.42.893.533q.18.085.293.118a1 1 0 0 0 .101.025 1 1 0 0 0 .1-.025q.114-.034.294-.118c.24-.113.547-.29.893-.533a10.7 10.7 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39c-.651-.213-1.75-.56-2.837-.855C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524zM5.072.56C6.157.265 7.31 0 8 0s1.843.265 2.928.56c1.11.3 2.229.655 2.887.87a1.54 1.54 0 0 1 1.044 1.262c.596 4.477-.787 7.795-2.465 9.99a11.8 11.8 0 0 1-2.517 2.453 7 7 0 0 1-1.048.625c-.28.132-.581.24-.829.24s-.548-.108-.829-.24a7 7 0 0 1-1.048-.625 11.8 11.8 0 0 1-2.517-2.453C1.928 10.487.545 7.169 1.141 2.692A1.54 1.54 0 0 1 2.185 1.43 63 63 0 0 1 5.072.56"/>
           <path d="M9.5 6.5a1.5 1.5 0 0 1-1 1.415l.385 1.99a.5.5 0 0 1-.491.595h-.788a.5.5 0 0 1-.49-.595l.384-1.99a1.5 1.5 0 1 1 2-1.415"/>
         </svg>
-        Private · local only
+        <span data-i18n="popup.privacy">Private · local only</span>
       </p>
-      <p>We never access your data.</p>
+      <p data-i18n="popup.noData">We never access your data.</p>
       <p class="credits">Copyright © 2026 PereneTech.</p>
     </footer>
 
+    <script src="locales/pt.js"></script>
+    <script src="locales/en.js"></script>
+    <script src="locales/ja.js"></script>
+    <script src="locales/es.js"></script>
     <script src="settings.js"></script>
+    <script src="i18n.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

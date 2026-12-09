@@ -18,12 +18,6 @@
   const PATIENCE_MS = 500; // outside the calm zone before the view moves
   const GLIDE_MS = 350; // larger is slower
   const ARRIVED = 0.005;
-  const UNREADABLE = "Follow Area can't read this video.";
-  const STARTING = "Starting Follow Area…";
-  const UNAVAILABLE = "Follow Area could not start.";
-  const GONE = "Person lost. Draw a new box to choose them again.";
-  const FOLLOWING = "Following this person.";
-  const NO_FACE = "No face found. Draw a box around a person's face.";
 
   let active = null; // { video, shadow, onChange, box, message }
   let following = false;
@@ -145,7 +139,7 @@
     } catch (err) {
       if (tracker !== current) return;
       setFollowing(false);
-      showMessage(UNREADABLE);
+      showMessage(FD.t("follow.unreadable"));
       return;
     } finally {
       analyzing = false;
@@ -160,7 +154,7 @@
     } else if (searchedMs < GIVE_UP_MS) {
       // Time spent paused doesn't count.
       searchedMs += Math.min(500, start - lastAnalysis);
-      if (searchedMs >= GIVE_UP_MS) showMessage(GONE);
+      if (searchedMs >= GIVE_UP_MS) showMessage(FD.t("follow.gone"));
     }
     lastAnalysis = start;
     const end = performance.now();
@@ -228,10 +222,10 @@
     } catch (err) {
       if (tracker !== next) return;
       setFollowing(false);
-      showMessage(UNREADABLE);
+      showMessage(FD.t("follow.unreadable"));
       return;
     }
-    showMessage(selected ? FOLLOWING : NO_FACE);
+    showMessage(selected ? FD.t("follow.following") : FD.t("follow.noFace"));
     if (!selected) return;
     hasTarget = true;
     shown = tracker.area;
@@ -315,10 +309,10 @@
       try {
         const wanted = await FD.showFollowHelp(session.shadow);
         if (!wanted || active !== session) return;
-        showMessage(STARTING);
+        showMessage(FD.t("follow.starting"));
         await FD.loadFaceDetector(session.shadow);
       } catch (err) {
-        if (active === session) showMessage(UNAVAILABLE);
+        if (active === session) showMessage(FD.t("follow.unavailable"));
         return;
       } finally {
         if (starting === session) starting = null;
@@ -329,7 +323,7 @@
         // Finds out now, not after a box was drawn.
         checkReadable(active.video);
       } catch (err) {
-        showMessage(UNREADABLE);
+        showMessage(FD.t("follow.unreadable"));
         return;
       }
       listeners.forEach(([type, listener]) => window.addEventListener(type, listener, true));

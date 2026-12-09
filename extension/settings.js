@@ -19,6 +19,10 @@
   const PLAYER_THEMES = [...Object.keys(PLAYER_PRESETS), "custom"];
   // Captions (captions.js). The size is a font size that follows the window.
   const CAPTION_LANGUAGES = ["en", "ja", "es", "pt"];
+  // The interface language (i18n.js) is any language with a file in locales/,
+  // which load before this file, as saved settings can arrive right after it. Unset until the viewer chooses; without
+  // chrome.storage (the tests) it is English.
+  const isUiLanguage = (code) => typeof code === "string" && !!FD.locales && code in FD.locales;
   const CAPTION_SIZES = {
     small: "clamp(16px, 2.2vw, 30px)",
     medium: "clamp(20px, 3vw, 42px)",
@@ -56,6 +60,7 @@
       playerIcons: parseHex(value.playerIcons) || "#ffffff",
       playerBorder: parseHex(value.playerBorder) || "#2e2e2e",
       playerOpacity: clampPercent(value.playerOpacity, 30, 100, 75),
+      uiLanguage: isUiLanguage(value.uiLanguage) ? value.uiLanguage : storage ? null : "en",
       captionLanguage: CAPTION_LANGUAGES.includes(value.captionLanguage)
         ? value.captionLanguage
         : "en",
@@ -150,6 +155,10 @@
       listeners.push(fn);
     },
     save(patch) {
+      // The first interface language chosen is also where captions start.
+      if (FD.settings.current.uiLanguage === null && patch.uiLanguage && !("captionLanguage" in patch)) {
+        patch = { ...patch, captionLanguage: patch.uiLanguage };
+      }
       const next = normalize({ ...FD.settings.current, ...patch });
       apply(next);
       return storage ? storage.set({ [STORAGE_KEY]: next }) : Promise.resolve();

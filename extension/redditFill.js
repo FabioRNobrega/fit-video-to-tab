@@ -330,7 +330,7 @@
       fillBtn.type = "button";
       fillBtn.className = "fd-fill-btn";
       fillBtn.dataset.fdRole = "fill";
-      fillBtn.setAttribute("aria-label", "Fill video");
+      fillBtn.setAttribute("aria-label", FD.t("controls.fill"));
       fillBtn.innerHTML = FD.ICONS.fullscreen;
       fillBtn.hidden = true;
       shadow.appendChild(fillBtn);
