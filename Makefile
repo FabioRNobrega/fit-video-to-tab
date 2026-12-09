@@ -15,7 +15,7 @@ test: test-build
 test-clean:
 	docker rmi $(DOCKER_IMAGE) 2>/dev/null || true
 
-# Download the captions engine and models again into extension/vendor/vosk/ (they
-# are committed; use this to refresh them or after changing pinned versions).
+# Download the captions models into extension/vendor/vosk/models/ (not committed:
+# run this once after cloning, and after changing pinned versions).
 caption-model:
 	./scripts/fetchCaptionModel.sh

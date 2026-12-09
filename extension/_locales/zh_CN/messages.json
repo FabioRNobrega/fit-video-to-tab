@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Fit Video to Tab"
+  },
+  "extShortName": {
+    "message": "Fit Video"
+  },
+  "extDescription": {
+    "message": "定格精彩瞬间。一键让任何视频铺满标签页，告别杂乱——支持 YouTube、Reddit、X 等网站。"
+  },
+  "extActionTitle": {
+    "message": "Fit Video to Tab"
+  }
+}

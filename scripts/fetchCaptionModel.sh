@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Downloads the files the Captions feature runs offline into extension/vendor/vosk/:
 # vosk-browser (Kaldi speech recognition in WebAssembly, Apache-2.0) and the small
-# Vosk models for English, Japanese, Spanish and Portuguese (Apache-2.0), repacked
-# from zip to the .tar.gz vosk-browser reads. The files are committed; run this
-# only to fetch them again or move to new pinned versions.
+# Vosk models for English, Japanese, Spanish, Portuguese, Swedish and Chinese
+# (Apache-2.0; Swedish is Rhasspy's, about 290 MB, the others 30-50 MB), repacked
+# from zip to the .tar.gz vosk-browser reads. The models are not committed (too
+# large for GitHub): run this once after cloning. The patched vosk-browser files
+# are committed. Files already present are skipped.
 # See Specs/20261208113748-local-whisper-captions/.
 set -euo pipefail
 
@@ -15,6 +17,8 @@ MODELS=(
   "vosk-model-small-ja-0.22 efa092d280153a77615e9e0c7d7283e93e600de3d19d3bec686c57ef19d52eac"
   "vosk-model-small-es-0.42 09b239888f633ef2f0b4e09736e3d9936acfd810bc65d53fad45261762c6511f"
   "vosk-model-small-pt-0.3 6e1ce909032e1afa7a88e68a3d628ecafff302bdf195befab308826c395e93b7"
+  "vosk-model-small-sv-rhasspy-0.15 5b54f2ca8cacf9766588d05f6c8ca7e8921f054f050726e29d3516e78aefe054"
+  "vosk-model-small-cn-0.22 3af8b0e7e0f835ae9d414ce5df580237a3cfb08d586c9fbbb0f7ff29ad5b14ba"
 )
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT

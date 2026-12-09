@@ -145,6 +145,12 @@
       );
     }
     select.value = FD.i18n.language();
+
+    // Caption languages, named in the interface language.
+    const names = new Intl.DisplayNames([FD.i18n.language()], { type: "language" });
+    byId("caption-language").replaceChildren(
+      ...settings.captionLanguages.map((code) => new Option(names.of(code), code))
+    );
   }
 
   // Until a language is chosen, only the picker shows.

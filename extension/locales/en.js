@@ -69,10 +69,6 @@
       "popup.captionSample": "Learn anything, in any language.",
       "popup.privacy": "Private · local only",
       "popup.noData": "We never access your data.",
-      "language.en": "English",
-      "language.ja": "Japanese",
-      "language.es": "Spanish",
-      "language.pt": "Portuguese",
       "picker.title": "Choose your language",
       "picker.intro":
         "Menus and buttons will use this language, and captions start in it. You can change both later in the extension's menu.",
@@ -114,7 +110,7 @@
       "help.follow.note": "Faces are found on your device. Nothing is saved or sent.",
       "help.captions.title": "Captions",
       "help.captions.step1": "Captions follow the language that is spoken, so it has to be chosen first.",
-      "help.captions.step2": "Pick it in the menu beside the CC button (EN, JA, ES or PT) while captions are on.",
+      "help.captions.step2": "Pick it in the menu beside the CC button ({languages}) while captions are on.",
       "help.captions.step3":
         "The language you pick is used next time too. You can also set it in the extension's menu, on the Captions tab.",
       "help.captions.note":

@@ -34,3 +34,7 @@ npm-debug.log*
 # Internal agent/spec working docs — not part of the shipped project
 AGENTS.md
 Specs/
+
+# Captions speech models (30-300 MB each, over GitHub's 100 MB file limit for
+# Swedish): downloaded by `make caption-model`, never committed.
+extension/vendor/vosk/models/

@@ -257,7 +257,11 @@
     showHelp(parent, {
       role: "caption-help",
       title: FD.t("help.captions.title"),
-      steps: [FD.t("help.captions.step1"), FD.t("help.captions.step2"), FD.t("help.captions.step3")],
+      steps: [FD.t("help.captions.step1"), FD.t("help.captions.step2", {
+        languages: new Intl.ListFormat(FD.i18n.language(), { type: "disjunction" }).format(
+          FD.settings.captionLanguages.map((code) => code.toUpperCase())
+        ),
+      }), FD.t("help.captions.step3")],
       note:
         FD.t("help.captions.note") +
         ` <a href="https://alphacephei.com/vosk/" target="_blank" rel="noopener noreferrer">${FD.t("help.captions.link")}</a>`,

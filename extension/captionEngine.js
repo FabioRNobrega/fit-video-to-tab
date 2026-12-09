@@ -10,7 +10,7 @@
   let frame = null;
   let port = null;
 
-  // Loads the model for `language` ("en", "ja", "es" or "pt"). onText(text,
+  // Loads the model for `language` (one of FD.settings.captionLanguages). onText(text,
   // final) gets each guess at the words being said (final: false) and then the
   // finished sentence (final: true). Resolves once the model is ready.
   function loadCaptionEngine(parent, language, onText) {
@@ -39,7 +39,7 @@
           };
           resolve();
         };
-        created.contentWindow.postMessage({ language }, url.origin, [channel.port2]);
+        created.contentWindow.postMessage({ language, model: FD.settings.captionModel(language) }, url.origin, [channel.port2]);
       });
       frame = created;
       parent.appendChild(created);

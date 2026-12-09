@@ -18,7 +18,18 @@
   };
   const PLAYER_THEMES = [...Object.keys(PLAYER_PRESETS), "custom"];
   // Captions (captions.js). The size is a font size that follows the window.
-  const CAPTION_LANGUAGES = ["en", "ja", "es", "pt"];
+  // The one list of caption languages: each with its bundled Vosk model in
+  // vendor/vosk/models/ (fetched by scripts/fetchCaptionModel.sh). Menus and
+  // the worker read it from here.
+  const CAPTION_MODELS = {
+    en: "vosk-model-small-en-us-0.15",
+    ja: "vosk-model-small-ja-0.22",
+    es: "vosk-model-small-es-0.42",
+    pt: "vosk-model-small-pt-0.3",
+    sv: "vosk-model-small-sv-rhasspy-0.15",
+    zh: "vosk-model-small-cn-0.22",
+  };
+  const CAPTION_LANGUAGES = Object.keys(CAPTION_MODELS);
   // The interface language (i18n.js) is any language with a file in locales/,
   // which load before this file, as saved settings can arrive right after it. Unset until the viewer chooses; without
   // chrome.storage (the tests) it is English.
@@ -115,6 +126,8 @@
     current: normalize(null),
     siteKey,
     parseHex,
+    captionLanguages: CAPTION_LANGUAGES,
+    captionModel: (language) => CAPTION_MODELS[language],
     playerColors,
     // Keeps the player's colors on an element as CSS variables, which its
     // shadow root inherits.

@@ -9,6 +9,10 @@ const { stubChrome } = require("./helpers/stubChrome");
 const EXTENSION = path.join(__dirname, "..", "..", "extension");
 const PAGE = "https://www.example.com/tests/fixtures/plain.html";
 const POPUP = "file://" + path.join(EXTENSION, "popup.html");
+// The interface languages, from the one list in locales/index.js.
+const CODES = JSON.parse(
+  fs.readFileSync(path.join(EXTENSION, "locales", "index.js"), "utf8").match(/const CODES = (\[[^\]]*\])/)[1]
+);
 
 async function open(page, settings) {
   await serveRepoAtOrigin(page, "https://www.example.com/**");
@@ -37,29 +41,36 @@ test("every language has every string", async ({ page }) => {
       ])
     );
   });
-  const files = fs.readdirSync(path.join(EXTENSION, "locales")).map((f) => f.replace(/\.js$/, ""));
-  expect(missing).toEqual(Object.fromEntries(files.map((code) => [code, []])));
+  expect(missing).toEqual(Object.fromEntries(CODES.map((code) => [code, []])));
 });
 
-test("every language file loads wherever i18n.js does, before settings.js", () => {
-  const files = fs.readdirSync(path.join(EXTENSION, "locales")).map((f) => "locales/" + f);
-  const lists = {};
+test("locales/index.js lists every language file, and the manifest loads the same", () => {
+  const onDisk = fs
+    .readdirSync(path.join(EXTENSION, "locales"))
+    .filter((f) => f !== "index.js")
+    .map((f) => f.replace(/\.js$/, ""))
+    .sort();
+  expect([...CODES].sort()).toEqual(onDisk);
+  const wanted = [...CODES.map((c) => `locales/${c}.js`), "settings.js", "i18n.js"];
   const manifest = JSON.parse(fs.readFileSync(path.join(EXTENSION, "manifest.json"), "utf8"));
-  manifest.content_scripts.forEach((entry, i) => (lists["manifest entry " + i] = entry.js));
+  for (const entry of manifest.content_scripts) {
+    if (!entry.js.includes("i18n.js")) continue;
+    expect(entry.js.slice(0, wanted.length), "a manifest entry").toEqual(wanted);
+  }
+  // Pages load index.js, right before settings.js.
   const pages = { "popup.html": path.join(EXTENSION, "popup.html") };
   const fixtures = path.join(__dirname, "..", "fixtures");
   for (const f of fs.readdirSync(fixtures)) pages["fixtures/" + f] = path.join(fixtures, f);
   for (const [name, file] of Object.entries(pages)) {
-    const html = fs.readFileSync(file, "utf8");
-    lists[name] = [...html.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1].replace(/^.*extension\//, ""));
-  }
-  for (const [name, list] of Object.entries(lists)) {
-    const i18n = list.indexOf("i18n.js");
-    if (i18n < 0) continue;
-    for (const file of files) {
-      const at = list.indexOf(file);
-      expect(at >= 0 && at < list.indexOf("settings.js"), `${file} in ${name}`).toBe(true);
-    }
+    const list = [...fs.readFileSync(file, "utf8").matchAll(/<script src="([^"]+)"/g)].map((m) =>
+      m[1].replace(/^.*extension\//, "")
+    );
+    if (!list.includes("i18n.js")) continue;
+    expect(list.slice(list.indexOf("locales/index.js"), list.indexOf("locales/index.js") + 3), name).toEqual([
+      "locales/index.js",
+      "settings.js",
+      "i18n.js",
+    ]);
   }
 });
 
@@ -68,7 +79,7 @@ test("the manifest's strings exist in every locale", () => {
   const names = [...manifest.matchAll(/__MSG_(\w+)__/g)].map((m) => m[1]).sort();
   expect(names.length).toBeGreaterThan(0);
   expect(JSON.parse(manifest).default_locale).toBe("en");
-  for (const locale of ["en", "pt_BR", "ja", "es"]) {
+  for (const locale of fs.readdirSync(path.join(EXTENSION, "_locales"))) {
     const file = path.join(EXTENSION, "_locales", locale, "messages.json");
     const messages = JSON.parse(fs.readFileSync(file, "utf8"));
     expect(Object.keys(messages).sort(), locale).toEqual(names);
@@ -166,7 +177,7 @@ test.describe("popup first run", () => {
     await expect(page.getByRole("tablist")).toBeHidden();
     await expect(page.locator("main")).toBeHidden();
     const radios = page.locator('[name="picker-language"]');
-    await expect(radios).toHaveCount(4);
+    await expect(radios).toHaveCount(CODES.length);
     await expect(page.getByRole("radio", { name: "Español" })).toBeChecked();
 
     await page.locator("#picker-languages").getByText("日本語").click();
@@ -191,7 +202,7 @@ test.describe("popup first run", () => {
 });
 
 // Longer languages must wrap or move, never spill out of their box or get cut.
-for (const lang of ["en", "pt", "ja", "es"]) {
+for (const lang of CODES) {
   test(`the popup's layout holds in ${lang}`, async ({ page }) => {
     await stubChrome(page, { settings: { uiLanguage: lang, playerTheme: "custom" } });
     await page.goto(POPUP);

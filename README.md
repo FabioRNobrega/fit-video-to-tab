@@ -22,7 +22,13 @@ The project's core innovation is that it works **without touching the host page'
 
 ### 1. Clone and Load
 
-Clone the repository, then load it as an unpacked extension in developer mode — there's no build step and nothing to install:
+Clone the repository and download the captions speech models (about 500 MB; they're too large to keep in Git), then load it as an unpacked extension in developer mode — there's no build step:
+
+```bash
+make caption-model   # once after cloning: fetches and checks the models into extension/vendor/vosk/models/
+```
+
+Without the models everything works except captions, which say "Captions unavailable".
 
 1. Open `chrome://extensions` (or `vivaldi://extensions` / `edge://extensions` on another Chromium-based browser).
 2. Turn on **Developer mode** (toggle, top-right of the page).

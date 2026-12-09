@@ -68,10 +68,6 @@
       "popup.captionSample": "Aprenda qualquer coisa, em qualquer idioma.",
       "popup.privacy": "Privado · só no seu dispositivo",
       "popup.noData": "Nunca acessamos seus dados.",
-      "language.en": "Inglês",
-      "language.ja": "Japonês",
-      "language.es": "Espanhol",
-      "language.pt": "Português",
       "picker.title": "Escolha seu idioma",
       "picker.intro":
         "Menus e botões usarão este idioma, e as legendas começam nele. Você pode mudar os dois depois no menu da extensão.",
@@ -113,7 +109,7 @@
       "help.follow.note": "Os rostos são encontrados no seu dispositivo. Nada é salvo ou enviado.",
       "help.captions.title": "Legendas",
       "help.captions.step1": "As legendas seguem o idioma falado, por isso ele precisa ser escolhido antes.",
-      "help.captions.step2": "Escolha-o no menu ao lado do botão CC (EN, JA, ES ou PT) com as legendas ativadas.",
+      "help.captions.step2": "Escolha-o no menu ao lado do botão CC ({languages}) com as legendas ativadas.",
       "help.captions.step3":
         "O idioma escolhido também é usado da próxima vez. Você também pode defini-lo no menu da extensão, na aba Legendas.",
       "help.captions.note":

@@ -163,7 +163,8 @@ test("lines start at a fixed left edge, on a dark box that can be turned off", a
   const lefts = new Set();
   for (let i = 0; i < 20; i++) {
     for (const box of await captionText(page).locator(".fd-caption-line").evaluateAll((els) =>
-      els.map((el) => el.getBoundingClientRect().left)
+      // A line that is leaving (hidden mid-roll) has no box to measure.
+      els.map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0).map((r) => r.left)
     )) lefts.add(box);
     await page.waitForTimeout(50);
   }

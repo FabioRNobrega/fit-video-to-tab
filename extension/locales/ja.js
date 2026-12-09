@@ -68,10 +68,6 @@
       "popup.captionSample": "どんなことでも、どんな言語でも学ぼう。",
       "popup.privacy": "プライベート・端末内のみ",
       "popup.noData": "あなたのデータにアクセスすることはありません。",
-      "language.en": "英語",
-      "language.ja": "日本語",
-      "language.es": "スペイン語",
-      "language.pt": "ポルトガル語",
       "picker.title": "言語を選んでください",
       "picker.intro":
         "メニューとボタンはこの言語で表示され、字幕もこの言語で始まります。どちらも後で拡張機能のメニューから変更できます。",
@@ -113,7 +109,7 @@
       "help.follow.note": "顔はこのデバイス上で検出されます。何も保存・送信されません。",
       "help.captions.title": "字幕",
       "help.captions.step1": "字幕は話されている言語に合わせるため、先に言語を選ぶ必要があります。",
-      "help.captions.step2": "字幕がオンの間に、CC ボタンの横のメニュー（EN、JA、ES、PT）で選んでください。",
+      "help.captions.step2": "字幕がオンの間に、CC ボタンの横のメニュー（{languages}）で選んでください。",
       "help.captions.step3":
         "選んだ言語は次回も使われます。拡張機能のメニューの「字幕」タブでも設定できます。",
       "help.captions.note":

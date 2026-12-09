@@ -68,10 +68,6 @@
       "popup.captionSample": "Aprende lo que quieras, en cualquier idioma.",
       "popup.privacy": "Privado · solo en tu dispositivo",
       "popup.noData": "Nunca accedemos a tus datos.",
-      "language.en": "Inglés",
-      "language.ja": "Japonés",
-      "language.es": "Español",
-      "language.pt": "Portugués",
       "picker.title": "Elige tu idioma",
       "picker.intro":
         "Los menús y botones usarán este idioma, y los subtítulos empiezan en él. Puedes cambiar ambos más tarde en el menú de la extensión.",
@@ -113,7 +109,7 @@
       "help.follow.note": "Las caras se detectan en tu dispositivo. No se guarda ni se envía nada.",
       "help.captions.title": "Subtítulos",
       "help.captions.step1": "Los subtítulos siguen el idioma hablado, así que primero hay que elegirlo.",
-      "help.captions.step2": "Elígelo en el menú junto al botón CC (EN, JA, ES o PT) con los subtítulos activados.",
+      "help.captions.step2": "Elígelo en el menú junto al botón CC ({languages}) con los subtítulos activados.",
       "help.captions.step3":
         "El idioma elegido se usa también la próxima vez. También puedes cambiarlo en el menú de la extensión, en la pestaña Subtítulos.",
       "help.captions.note":

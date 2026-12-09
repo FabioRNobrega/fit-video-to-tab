@@ -6,20 +6,16 @@
 // kept in memory only. See Specs/20261208113748-local-whisper-captions/.
 (function () {
   const RATE = 16000;
-  const MODELS = {
-    en: "vosk-model-small-en-us-0.15",
-    ja: "vosk-model-small-ja-0.22",
-    es: "vosk-model-small-es-0.42",
-    pt: "vosk-model-small-pt-0.3",
-  };
+  // Only a bundled model's name (FD.settings.captionModel in settings.js).
+  const MODEL_NAME = /^vosk-model-[\w.-]+$/;
 
   window.addEventListener(
     "message",
     async ({ data, ports: [port] }) => {
-      if (!port || !data || !MODELS[data.language]) return;
+      if (!port || !data || !MODEL_NAME.test(data.model)) return;
       let model;
       try {
-        const url = new URL(`vendor/vosk/models/${MODELS[data.language]}.tar.gz`, location.href);
+        const url = new URL(`vendor/vosk/models/${data.model}.tar.gz`, location.href);
         model = await Vosk.createModel(url.href, -1); // -1: no Kaldi logging
       } catch (err) {
         port.postMessage({ error: String((err && err.message) || "no model") });

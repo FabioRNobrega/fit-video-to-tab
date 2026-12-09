@@ -36,7 +36,7 @@
     },
     {
       "matches": ["<all_urls>"],
-      "js": ["locales/pt.js", "locales/en.js", "locales/ja.js", "locales/es.js", "settings.js", "i18n.js", "ancestorOverrides.js", "fillTab.js", "drag.js", "faceTracker.js", "followHelp.js", "followArea.js", "captionEngine.js", "captions.js", "fillControls.js", "instagramFill.js", "netflixFill.js", "tedFill.js", "content.js"],
+      "js": ["locales/pt.js", "locales/en.js", "locales/ja.js", "locales/es.js", "locales/sv.js", "locales/zh.js", "settings.js", "i18n.js", "ancestorOverrides.js", "fillTab.js", "drag.js", "faceTracker.js", "followHelp.js", "followArea.js", "captionEngine.js", "captions.js", "fillControls.js", "instagramFill.js", "netflixFill.js", "tedFill.js", "content.js"],
       "run_at": "document_idle"
     },
     {
@@ -45,13 +45,13 @@
         "*://*.imgur.com/*",
         "*://*.streamable.com/*"
       ],
-      "js": ["locales/pt.js", "locales/en.js", "locales/ja.js", "locales/es.js", "settings.js", "i18n.js", "ancestorOverrides.js", "fillControls.js", "redditFill.js", "redditNativeFill.js"],
+      "js": ["locales/pt.js", "locales/en.js", "locales/ja.js", "locales/es.js", "locales/sv.js", "locales/zh.js", "settings.js", "i18n.js", "ancestorOverrides.js", "fillControls.js", "redditFill.js", "redditNativeFill.js"],
       "all_frames": true,
       "run_at": "document_idle"
     },
     {
       "matches": ["*://*.redgifs.com/*"],
-      "js": ["locales/pt.js", "locales/en.js", "locales/ja.js", "locales/es.js", "settings.js", "i18n.js", "ancestorOverrides.js", "drag.js", "faceTracker.js", "followHelp.js", "followArea.js", "fillControls.js", "redGifFill.js", "redditFill.js"],
+      "js": ["locales/pt.js", "locales/en.js", "locales/ja.js", "locales/es.js", "locales/sv.js", "locales/zh.js", "settings.js", "i18n.js", "ancestorOverrides.js", "drag.js", "faceTracker.js", "followHelp.js", "followArea.js", "fillControls.js", "redGifFill.js", "redditFill.js"],
       "all_frames": true,
       "run_at": "document_idle"
     },
