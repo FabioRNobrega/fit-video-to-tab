@@ -96,13 +96,11 @@ test("FD.t follows the language, fills placeholders and falls back to English", 
   expect(result).toEqual(["再生", "Pause", "x.com を有効にする"]);
 });
 
-test("the first language chosen sets the captions language, later ones don't", async ({ page }) => {
+test("the interface language is unset until chosen and must be a known language", async ({ page }) => {
   await open(page, { uiLanguage: null });
   expect(await page.evaluate(() => window.__fdExt.settings.current.uiLanguage)).toBeNull();
   await page.evaluate(() => window.__fdExt.settings.save({ uiLanguage: "es" }));
-  expect(await saved(page)).toMatchObject({ uiLanguage: "es", captionLanguage: "es" });
-  await page.evaluate(() => window.__fdExt.settings.save({ uiLanguage: "pt" }));
-  expect(await saved(page)).toMatchObject({ uiLanguage: "pt", captionLanguage: "es" });
+  expect((await saved(page)).uiLanguage).toBe("es");
   await page.evaluate(() => window.__fdExt.settings.save({ uiLanguage: "xx" }));
   // An unknown language isn't one: the viewer is asked again.
   expect((await saved(page)).uiLanguage).toBeNull();
@@ -150,7 +148,7 @@ test.describe("first fill", () => {
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole("radio", { name: "日本語" })).toBeChecked();
     await dialog.getByRole("button", { name: "Continue" }).click();
-    expect(await saved(page)).toMatchObject({ uiLanguage: "ja", captionLanguage: "ja" });
+    expect(await saved(page)).toMatchObject({ uiLanguage: "ja" });
     await expect(role(page, "play-pause")).toHaveAttribute("aria-label", "再生");
     await expect(role(page, "language-picker")).toHaveCount(0);
   });
@@ -161,7 +159,7 @@ test.describe("first fill", () => {
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    expect(await saved(page)).toMatchObject({ uiLanguage: "en", captionLanguage: "en" });
+    expect(await saved(page)).toMatchObject({ uiLanguage: "en" });
     await expect(page.locator("#v1")).toHaveClass(/fd-fill-active/);
   });
 });
@@ -182,22 +180,21 @@ test.describe("popup first run", () => {
 
     await page.locator("#picker-languages").getByText("日本語").click();
     await page.locator("#picker-continue").click();
-    expect(await saved(page)).toMatchObject({ uiLanguage: "ja", captionLanguage: "ja" });
+    expect(await saved(page)).toMatchObject({ uiLanguage: "ja" });
     await expect(page.locator("#language-picker")).toBeHidden();
     await expect(page.getByRole("tab", { name: "一般" })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("lang", "ja");
     await expect(page.getByRole("switch", { name: "このサイトで動画をフィット" })).toBeVisible();
-    await expect(page.locator("#caption-language")).toHaveValue("ja");
   });
 
-  test("the interface language can be changed later without changing captions", async ({ page }) => {
-    await stubChrome(page, { settings: { uiLanguage: "en", captionLanguage: "ja" } });
+  test("the interface language can be changed later", async ({ page }) => {
+    await stubChrome(page, { settings: { uiLanguage: "en" } });
     await page.goto(POPUP);
     await expect(page.locator("#language-picker")).toBeHidden();
     await page.getByLabel("Interface language").selectOption("pt");
     await expect(page.getByRole("tab", { name: "Geral" })).toBeVisible();
     await expect(page.getByLabel("Idioma da interface")).toHaveValue("pt");
-    expect(await saved(page)).toMatchObject({ uiLanguage: "pt", captionLanguage: "ja" });
+    expect(await saved(page)).toMatchObject({ uiLanguage: "pt" });
   });
 });
 
@@ -208,7 +205,7 @@ for (const lang of CODES) {
     await page.goto(POPUP);
     await expect(page.locator("body")).toBeVisible();
     const problems = [];
-    for (const tab of ["general-tab", "player-tab", "captions-tab"]) {
+    for (const tab of ["general-tab", "player-tab"]) {
       await page.locator("#" + tab).click();
       problems.push(
         ...(await page.evaluate(() => {

@@ -431,30 +431,6 @@ select {
 select:hover {
   border-color: var(--border-strong);
 }
-#caption-colors-reset {
-  margin-top: 8px;
-}
-#caption-preview {
-  margin: 0;
-  padding: 12px 8px;
-  color: var(--fd-caption-color);
-  font: 600 22px / 1.25 system-ui, sans-serif;
-  text-align: center;
-  -webkit-text-stroke: 0.14em var(--fd-caption-outline);
-  paint-order: stroke fill;
-}
-#caption-preview[data-size="small"] {
-  font-size: 17px;
-}
-#caption-preview[data-size="large"] {
-  font-size: 28px;
-}
-#caption-preview.has-box {
-  width: fit-content;
-  margin: 12px auto;
-  padding: 0 0.3em;
-  background: rgba(8, 8, 8, 0.75);
-}
 
 /* Interface language (Specs/20261209114939-interface-language-i18n/). */
 .choices b {

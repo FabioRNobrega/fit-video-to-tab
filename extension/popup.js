@@ -12,14 +12,7 @@
     playerIcons: "--fd-icon",
     playerBorder: "--fd-border",
   };
-  // Caption color fields, and the preview variable each one sets.
-  const CAPTION_COLORS = {
-    captionColor: "--fd-caption-color",
-    captionOutline: "--fd-caption-outline",
-  };
-  const CAPTION_DEFAULTS = { captionColor: "#ffd400", captionOutline: "#000000" };
   const tabs = [...document.querySelectorAll('[role="tab"]')];
-  const captionPreview = byId("caption-preview");
   const preview = byId("player-preview");
   let site = null;
 
@@ -46,10 +39,8 @@
 
   function setInvalid(name, invalid) {
     byId(name).setAttribute("aria-invalid", invalid);
-    const [group, errorId] =
-      name in CAPTION_COLORS ? [CAPTION_COLORS, "caption-hex-error"] : [COLORS, "hex-error"];
-    const anyInvalid = Object.keys(group).some((n) => byId(n).ariaInvalid === "true");
-    byId(errorId).textContent = anyInvalid ? FD.t("popup.hexError") : "";
+    const anyInvalid = Object.keys(COLORS).some((n) => byId(n).ariaInvalid === "true");
+    byId("hex-error").textContent = anyInvalid ? FD.t("popup.hexError") : "";
   }
 
   function renderColorFields(names) {
@@ -61,18 +52,6 @@
         input.value = settings.current[name].toUpperCase();
       }
     }
-  }
-
-  function renderCaptions() {
-    const current = settings.current;
-    byId("caption-language").value = current.captionLanguage;
-    document.querySelectorAll('[name="caption-size"]').forEach((radio) => {
-      radio.checked = radio.value === current.captionSize;
-    });
-    captionPreview.dataset.size = current.captionSize;
-    byId("caption-box").checked = current.captionBox;
-    captionPreview.classList.toggle("has-box", current.captionBox);
-    renderColorFields(Object.keys(CAPTION_COLORS));
   }
 
   function renderPlayer() {
@@ -145,12 +124,6 @@
       );
     }
     select.value = FD.i18n.language();
-
-    // Caption languages, named in the interface language.
-    const names = new Intl.DisplayNames([FD.i18n.language()], { type: "language" });
-    byId("caption-language").replaceChildren(
-      ...settings.captionLanguages.map((code) => new Option(names.of(code), code))
-    );
   }
 
   // Until a language is chosen, only the picker shows.
@@ -179,7 +152,6 @@
       showLevel(name);
     }
     renderPlayer();
-    renderCaptions();
     renderSites();
   }
 
@@ -191,9 +163,6 @@
   byId("site-enabled").addEventListener("change", (e) => setSiteEnabled(site, e.target.checked));
   byId("start-muted").addEventListener("change", (e) =>
     settings.save({ startMuted: e.target.checked })
-  );
-  byId("caption-box").addEventListener("change", (e) =>
-    settings.save({ captionBox: e.target.checked })
   );
   byId("show-follow-box").addEventListener("change", (e) =>
     settings.save({ showFollowBox: e.target.checked })
@@ -225,25 +194,9 @@
   byId("playerOpacity").addEventListener("input", (e) =>
     preview.style.setProperty("--fd-opacity", e.target.value + "%")
   );
-  settings.applyCaptionStyle(captionPreview);
-  byId("caption-language").addEventListener("change", (e) =>
-    settings.save({ captionLanguage: e.target.value })
-  );
-  document.querySelectorAll('[name="caption-size"]').forEach((radio) =>
-    radio.addEventListener("change", () => settings.save({ captionSize: radio.value }))
-  );
-  byId("caption-colors-reset").addEventListener("click", () => {
-    Object.keys(CAPTION_COLORS).forEach((name) => setInvalid(name, false));
-    settings.save(CAPTION_DEFAULTS);
-  });
-
-  const colorFields = [
-    ...Object.entries(COLORS).map(([name, variable]) => [name, variable, preview]),
-    ...Object.entries(CAPTION_COLORS).map(([name, variable]) => [name, variable, captionPreview]),
-  ];
-  for (const [name, variable, target] of colorFields) {
+  for (const [name, variable] of Object.entries(COLORS)) {
     const picker = byId(name + "-picker");
-    picker.addEventListener("input", () => target.style.setProperty(variable, picker.value));
+    picker.addEventListener("input", () => preview.style.setProperty(variable, picker.value));
     picker.addEventListener("change", () => {
       setInvalid(name, false);
       settings.save({ [name]: picker.value });

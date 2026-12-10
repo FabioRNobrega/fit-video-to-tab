@@ -22,7 +22,6 @@
     <div role="tablist" aria-label="Settings" data-i18n-aria="popup.tabs" hidden>
       <button type="button" role="tab" id="general-tab" aria-controls="general-panel" aria-selected="true" data-i18n="popup.tab.general">General</button>
       <button type="button" role="tab" id="player-tab" aria-controls="player-panel" aria-selected="false" tabindex="-1" data-i18n="popup.tab.player">Player</button>
-      <button type="button" role="tab" id="captions-tab" aria-controls="captions-panel" aria-selected="false" tabindex="-1" data-i18n="popup.tab.captions">Captions</button>
     </div>
 
     <main hidden>
@@ -135,49 +134,6 @@
         </section>
       </div>
 
-      <div role="tabpanel" id="captions-panel" aria-labelledby="captions-tab" hidden>
-        <section aria-labelledby="captions-title">
-          <h2 id="captions-title" data-i18n="popup.captions">Captions</h2>
-          <p class="note" data-i18n="popup.captionsNote">Turn captions on with the CC button while a video is fitted, and pick the spoken language in the menu beside it. This is the language captions start in. Speech is recognized on this device; nothing is sent or saved.</p>
-          <div class="field">
-            <label for="caption-language" data-i18n="popup.spokenLanguage">Spoken language</label>
-            <select id="caption-language"></select>
-          </div>
-        </section>
-        <fieldset>
-          <legend data-i18n="popup.captionSize">Caption size</legend>
-          <div class="segments">
-            <label><input type="radio" name="caption-size" value="small" /><span data-i18n="popup.size.small">Small</span></label>
-            <label><input type="radio" name="caption-size" value="medium" /><span data-i18n="popup.size.medium">Medium</span></label>
-            <label><input type="radio" name="caption-size" value="large" /><span data-i18n="popup.size.large">Large</span></label>
-          </div>
-        </fieldset>
-        <section>
-          <h2 data-i18n="popup.captionColors">Caption colors</h2>
-          <div class="color">
-            <label for="captionColor" data-i18n="popup.text">Text</label>
-            <input type="color" id="captionColor-picker" aria-label="Pick text color" data-i18n-aria="popup.pick.text" />
-            <input type="text" id="captionColor" aria-describedby="caption-hex-error" autocomplete="off" spellcheck="false" />
-          </div>
-          <div class="color">
-            <label for="captionOutline" data-i18n="popup.outline">Outline</label>
-            <input type="color" id="captionOutline-picker" aria-label="Pick outline color" data-i18n-aria="popup.pick.outline" />
-            <input type="text" id="captionOutline" aria-describedby="caption-hex-error" autocomplete="off" spellcheck="false" />
-          </div>
-          <label class="row">
-            <span data-i18n="popup.captionBox">Dark box behind captions</span>
-            <input type="checkbox" role="switch" id="caption-box" />
-          </label>
-          <p id="caption-hex-error" class="hex-error" role="alert"></p>
-          <button type="button" id="caption-colors-reset" data-i18n="popup.resetColors">Reset colors</button>
-        </section>
-        <section aria-labelledby="caption-preview-title">
-          <h2 id="caption-preview-title" data-i18n="popup.preview">Preview</h2>
-          <div class="checkerboard">
-            <p id="caption-preview" data-i18n="popup.captionSample">Learn anything, in any language.</p>
-          </div>
-        </section>
-      </div>
     </main>
 
     <footer>

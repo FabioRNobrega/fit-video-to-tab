@@ -3,9 +3,7 @@
 // chrome that can end up visible behind or around the filled video instead
 // of staying out of the way — the classic-layout column container, and the
 // masthead's own container/background. Each is restored exactly as found
-// the moment fill exits. While our own captions are on (captions.js marks the
-// video fd-captions-on), YouTube's caption window is hidden the same way, so
-// captions never show twice.
+// the moment fill exits.
 (function () {
   const TARGET_SELECTORS = [
     "#columns.style-scope.ytd-watch-flexy, #columns",
@@ -13,13 +11,10 @@
     "#background.style-scope.ytd-masthead",
   ];
   const FILLED_SELECTOR = ".fd-fill-active";
-  const CAPTION_SELECTORS = [".ytp-caption-window-container"];
-  const CAPTIONS_ON_SELECTOR = ".fd-captions-on";
 
   // [{ el, prevDisplay }] while hidden, else null
   const groups = {
     page: { selectors: TARGET_SELECTORS, when: FILLED_SELECTOR, hidden: null },
-    captions: { selectors: CAPTION_SELECTORS, when: CAPTIONS_ON_SELECTOR, hidden: null },
   };
 
   function applyHide(group) {
@@ -53,7 +48,7 @@
   }
 
   // No direct enter/exit hook is exposed by fillTab.js, so this watches for
-  // the same .fd-fill-active class it toggles (and captions.js's .fd-captions-on) — consistent with how
+  // the same .fd-fill-active class it toggles — consistent with how
   // fillTab.js itself self-heals against class/style stripping.
   const observer = new MutationObserver(sync);
   observer.observe(document.documentElement, {

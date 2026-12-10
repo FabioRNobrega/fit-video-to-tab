@@ -189,35 +189,3 @@ test("player opacity stays between 30% and 100% and resets to 75%", async ({ pag
   await page.locator("#playerOpacity-reset").click();
   expect((await saved(page)).playerOpacity).toBe(75);
 });
-
-test("the Captions tab saves language, size and checked colors", async ({ page }) => {
-  await open(page);
-  await page.getByRole("tab", { name: "Captions" }).click();
-  await expect(page.locator("#captions-panel")).toBeVisible();
-  await expect(page.locator("#caption-language")).toHaveValue("en");
-  await expect(page.getByRole("radio", { name: "Medium" })).toBeChecked();
-  await expect(page.locator("#captionColor")).toHaveValue("#FFD400");
-  await expect(page.locator("#caption-preview")).toHaveCSS("color", "rgb(255, 212, 0)");
-
-  await page.locator("#caption-language").selectOption("pt");
-  await page.getByRole("radio", { name: "Large" }).check();
-  expect(await saved(page)).toMatchObject({ captionLanguage: "pt", captionSize: "large" });
-
-  const text = page.locator("#captionColor");
-  await text.fill("nope");
-  await text.blur();
-  await expect(text).toHaveAttribute("aria-invalid", "true");
-  await expect(page.locator("#caption-hex-error")).toHaveText("Enter six digits, like #2F7A4F.");
-  await text.fill("#ffffff");
-  expect((await saved(page)).captionColor).toBe("#ffffff");
-
-  await page.getByRole("button", { name: "Reset colors" }).click();
-  expect(await saved(page)).toMatchObject({ captionColor: "#ffd400", captionOutline: "#000000" });
-
-  // The dark box is on by default and can be turned off.
-  await expect(page.locator("#caption-box")).toBeChecked();
-  await expect(page.locator("#caption-preview")).toHaveCSS("background-color", "rgba(8, 8, 8, 0.75)");
-  await page.locator("#caption-box").click();
-  expect((await saved(page)).captionBox).toBe(false);
-  await expect(page.locator("#caption-preview")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-});

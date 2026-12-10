@@ -1,4 +1,4 @@
-// The dialogs that explain Follow Area and Captions when they are first turned on. Colors, type and
+// The dialog that explains Follow Area when it is first turned on, and the language picker. Colors, type and
 // layout are PereneDialog's, from Perene.SDK (Perene.UI Themes/Controls).
 (function () {
   const FD = (window.__fdExt = window.__fdExt || {});
@@ -251,21 +251,6 @@
       steps: [FD.t("help.follow.step1"), FD.t("help.follow.step2"), FD.t("help.follow.step3")],
       note: FD.t("help.follow.note"),
       hideSetting: "hideFollowHelp",
-    });
-
-  FD.showCaptionHelp = (parent) =>
-    showHelp(parent, {
-      role: "caption-help",
-      title: FD.t("help.captions.title"),
-      steps: [FD.t("help.captions.step1"), FD.t("help.captions.step2", {
-        languages: new Intl.ListFormat(FD.i18n.language(), { type: "disjunction" }).format(
-          FD.settings.captionLanguages.map((code) => code.toUpperCase())
-        ),
-      }), FD.t("help.captions.step3")],
-      note:
-        FD.t("help.captions.note") +
-        ` <a href="https://alphacephei.com/vosk/" target="_blank" rel="noopener noreferrer">${FD.t("help.captions.link")}</a>`,
-      hideSetting: "hideCaptionHelp",
     });
 
   // Asks for the interface language the first time a video is filled. Each
