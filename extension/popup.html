@@ -132,6 +132,40 @@
             </div>
           </div>
         </section>
+        <section aria-labelledby="captions-title">
+          <h2 id="captions-title" data-i18n="popup.captions">Captions</h2>
+          <p class="note" data-i18n="popup.captionsNote">Captions work on YouTube only for now.</p>
+          <div class="color">
+            <label for="captionColor" data-i18n="popup.captionText"></label>
+            <input type="color" id="captionColor-picker" data-i18n-aria="popup.pick.captionText" />
+            <input type="text" id="captionColor" aria-describedby="hex-error" autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="color">
+            <label for="captionOutline" data-i18n="popup.captionOutline"></label>
+            <input type="color" id="captionOutline-picker" data-i18n-aria="popup.pick.captionOutline" />
+            <input type="text" id="captionOutline" aria-describedby="hex-error" autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="color">
+            <label for="captionBackground" data-i18n="popup.background"></label>
+            <input type="color" id="captionBackground-picker" data-i18n-aria="popup.pick.captionBackground" />
+            <input type="text" id="captionBackground" aria-describedby="hex-error" autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="slider">
+            <label for="captionBackgroundOpacity" data-i18n="popup.captionBackgroundOpacity"></label>
+            <input type="range" id="captionBackgroundOpacity" min="0" max="100" step="5" />
+            <output id="captionBackgroundOpacity-value" for="captionBackgroundOpacity"></output>
+            <button type="button" id="captionBackgroundOpacity-reset" data-i18n-aria="popup.reset.captionBackgroundOpacity" data-i18n="popup.reset">Reset</button>
+          </div>
+          <div class="slider">
+            <label for="captionSize" data-i18n="popup.captionSize"></label>
+            <input type="range" id="captionSize" min="50" max="200" step="10" />
+            <output id="captionSize-value" for="captionSize"></output>
+            <button type="button" id="captionSize-reset" data-i18n-aria="popup.reset.captionSize" data-i18n="popup.reset">Reset</button>
+          </div>
+          <div class="checkerboard">
+            <p id="caption-preview"><span data-i18n="popup.captionSample"></span></p>
+          </div>
+        </section>
       </div>
 
     </main>

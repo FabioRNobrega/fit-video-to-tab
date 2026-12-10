@@ -3,7 +3,7 @@
   "name": "__MSG_extName__",
   "short_name": "__MSG_extShortName__",
   "default_locale": "en",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "__MSG_extDescription__",
   "permissions": ["storage", "activeTab"],
   "icons": {
@@ -36,7 +36,7 @@
     },
     {
       "matches": ["<all_urls>"],
-      "js": ["locales/pt.js", "locales/en.js", "locales/ja.js", "locales/es.js", "locales/sv.js", "locales/zh.js", "settings.js", "i18n.js", "ancestorOverrides.js", "fillTab.js", "drag.js", "faceTracker.js", "followHelp.js", "followArea.js", "fillControls.js", "instagramFill.js", "netflixFill.js", "tedFill.js", "content.js"],
+      "js": ["locales/pt.js", "locales/en.js", "locales/ja.js", "locales/es.js", "locales/sv.js", "locales/zh.js", "settings.js", "i18n.js", "ancestorOverrides.js", "fillTab.js", "drag.js", "faceTracker.js", "followHelp.js", "followArea.js", "captionOverlay.js", "fillControls.js", "instagramFill.js", "netflixFill.js", "tedFill.js", "content.js"],
       "run_at": "document_idle"
     },
     {
@@ -57,7 +57,7 @@
     },
     {
       "matches": ["*://*.youtube.com/*"],
-      "js": ["youtubeFill.js"],
+      "js": ["youtubeFill.js", "youtubeCaptions.js"],
       "run_at": "document_idle"
     }
   ]

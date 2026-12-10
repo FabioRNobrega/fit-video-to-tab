@@ -386,6 +386,23 @@ input[type="text"][aria-invalid="true"] {
   color: var(--fd-icon);
   font: 12px sans-serif;
 }
+/* Room between the sliders and the caption preview. */
+section[aria-labelledby="captions-title"] .checkerboard {
+  margin-top: 12px;
+}
+#caption-preview {
+  margin: 0;
+  text-align: center;
+  font: 500 calc(var(--fd-cc-size, 1) * 16px)/1.3 Roboto, Arial, sans-serif;
+}
+#caption-preview span {
+  padding: 0 0.25em;
+  color: var(--fd-cc-color);
+  background: var(--fd-cc-bg);
+  text-shadow:
+    -0.06em -0.06em 0 var(--fd-cc-outline), 0.06em -0.06em 0 var(--fd-cc-outline),
+    -0.06em 0.06em 0 var(--fd-cc-outline), 0.06em 0.06em 0 var(--fd-cc-outline);
+}
 
 footer {
   flex: none;

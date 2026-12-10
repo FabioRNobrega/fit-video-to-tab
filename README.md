@@ -85,6 +85,8 @@ flowchart LR
 
 - Follow Area finds faces with [MediaPipe](https://github.com/google-ai-edge/mediapipe), bundled in `extension/vendor/`. It runs on your device; nothing is saved or sent. To see what it is doing, turn on "Show face tracking box (debug)" in the settings: green means following, orange searching, and red lost.
 
+- On YouTube, captions you turned on (CC) keep showing while a video is filled, and the bar gets a CC button that turns YouTube's captions on and off. The extension only shows captions YouTube already provides; it never turns them on by itself. The default style is yellow text with a black outline and no background; the **Player** tab's Captions section changes the text, outline and background colors, background opacity and text size; captions are turned on and off only in the player (YouTube's own CC or the bar's CC button).
+
 - The settings menu's **Player** tab changes the colors of the controls shown over videos: black and white, Perene (green with gold icons), or your own hex colors. You can also set how transparent the background is.
 
 - Click the extension's toolbar icon for settings: turn it off on the current site, re-enable disabled sites, choose whether videos start muted, set default saturation, brightness and zoom, and pick the menu's theme. Settings are stored only on your device.

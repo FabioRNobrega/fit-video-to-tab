@@ -46,6 +46,8 @@
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M6.5 12a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11M13 6.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0"/><path d="M10.344 11.742q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1 6.5 6.5 0 0 1-1.398 1.4z"/><path fill-rule="evenodd" d="M6.5 3a.5.5 0 0 1 .5.5V6h2.5a.5.5 0 0 1 0 1H7v2.5a.5.5 0 0 1-1 0V7H3.5a.5.5 0 0 1 0-1H6V3.5a.5.5 0 0 1 .5-.5"/></svg>',
     saturation:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M7.21.8C7.69.295 8 0 8 0q.164.544.371 1.038c.812 1.946 2.073 3.35 3.197 4.6C12.878 7.096 14 8.345 14 10a6 6 0 0 1-12 0C2 6.668 5.58 2.517 7.21.8m.413 1.021A31 31 0 0 0 5.794 3.99c-.726.95-1.436 2.008-1.96 3.07C3.304 8.133 3 9.138 3 10c0 0 2.5 1.5 5 .5s5-.5 5-.5c0-1.201-.796-2.157-2.181-3.7l-.03-.032C9.75 5.11 8.5 3.72 7.623 1.82z"/><path fill-rule="evenodd" d="M4.553 7.776c.82-1.641 1.717-2.753 2.093-3.13l.708.708c-.29.29-1.128 1.311-1.907 2.87z"/></svg>',
+    captions:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor"><path d="M3.708 7.755c0-1.111.488-1.753 1.319-1.753.681 0 1.138.47 1.186 1.107H7.36V7c-.052-1.186-1.024-2-2.342-2C3.414 5 2.5 6.05 2.5 7.751v.747c0 1.7.905 2.73 2.518 2.73 1.314 0 2.285-.792 2.342-1.939v-.114H6.213c-.048.615-.496 1.05-1.186 1.05-.84 0-1.319-.62-1.319-1.727zm6.14 0c0-1.111.488-1.753 1.318-1.753.682 0 1.139.47 1.187 1.107H13.5V7c-.053-1.186-1.024-2-2.342-2C9.554 5 8.64 6.05 8.64 7.751v.747c0 1.7.905 2.73 2.518 2.73 1.314 0 2.285-.792 2.342-1.939v-.114h-1.147c-.048.615-.497 1.05-1.187 1.05-.839 0-1.318-.62-1.318-1.727z"/><path d="M14 3a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM2 2a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg>',
   };
 
   let styleInjected = false;
@@ -62,6 +64,8 @@
   let hideTimer = null;
   let videoHandlers = null; // { onPlayPause, onTimeUpdate, onDuration, onVolume }
   let controlHandlers = null;
+  let captionControl = null; // the site's CC control (captionOverlay.js), or null
+  let stopCaptionWatch = null;
 
   function injectStyle(shadow) {
     if (styleInjected) return;
@@ -391,6 +395,26 @@
     updatePlayPauseIcon();
     updateMuteIcon();
     updateFollowArea(elements.followArea.getAttribute("aria-pressed") === "true");
+    updateCaptionsButton();
+  }
+
+  // The CC button shows the site's real caption state.
+  function updateCaptionsButton() {
+    const btn = elements.captions;
+    if (!captionControl || !captionControl.available(activeVideo)) {
+      btn.hidden = true;
+      return;
+    }
+    const on = captionControl.isOn(activeVideo);
+    btn.hidden = false;
+    btn.classList.toggle("is-active", on);
+    btn.setAttribute("aria-pressed", String(on));
+    btn.setAttribute("aria-label", FD.t(on ? "controls.captionsOff" : "controls.captionsOn"));
+  }
+
+  function toggleCaptions() {
+    if (captionControl) captionControl.toggle(activeVideo);
+    updateCaptionsButton();
   }
 
   function toggleFollowArea() {
@@ -493,6 +517,7 @@
       '<button type="button" class="fd-ctrl-btn" data-fd-role="ab-loop" aria-label="Loop between A and B" disabled></button>',
       '<button type="button" class="fd-ctrl-btn" data-fd-role="clear-loop" aria-label="Clear loop points" disabled></button>',
       '<button type="button" class="fd-ctrl-btn" data-fd-role="follow-area" aria-label="Follow Area" title="Enable Face Tracking" aria-pressed="false" hidden></button>',
+      '<button type="button" class="fd-ctrl-btn" data-fd-role="captions-toggle" aria-label="Turn captions on" aria-pressed="false" hidden></button>',
       '<span class="fd-spacer"></span>',
       '<span class="fd-time" data-fd-role="time-elapsed">0:00</span>',
       '<span class="fd-time fd-time-duration" data-fd-role="time-duration" hidden></span>',
@@ -584,6 +609,7 @@
       abLoop: bar.querySelector('[data-fd-role="ab-loop"]'),
       clearLoop: bar.querySelector('[data-fd-role="clear-loop"]'),
       followArea: bar.querySelector('[data-fd-role="follow-area"]'),
+      captions: bar.querySelector('[data-fd-role="captions-toggle"]'),
       exit: bar.querySelector('[data-fd-role="exit"]'),
       saturationReset: saturationRail.querySelector('[data-fd-role="saturation-reset"]'),
       saturation: saturationRail.querySelector('[data-fd-role="saturation"]'),
@@ -606,6 +632,9 @@
     elements.followArea.innerHTML = FD.ICONS.followArea;
     elements.followArea.hidden = !FD.attachFollow;
     elements.exit.innerHTML = FD.ICONS.fullscreenExit;
+    elements.captions.innerHTML = FD.ICONS.captions;
+    // captionOverlay.js isn't loaded in Reddit/RedGIF frames.
+    captionControl = FD.captionControl ? FD.captionControl(video) : null;
     applyLabels();
     updateSpeedSelect();
     elements.saturation.value = defaults.saturation;
@@ -615,6 +644,9 @@
     applyZoom();
     syncDuration();
     refreshLoopButtons();
+    // After the bar, so the captions can move up while it shows.
+    if (FD.attachCaptions) FD.attachCaptions(video, shadow);
+    if (captionControl) stopCaptionWatch = captionControl.onChange(video, updateCaptionsButton);
     // Before the first choice, ask for the interface language over the video.
     if (defaults.uiLanguage === null && FD.showLanguagePicker) FD.showLanguagePicker(shadow);
 
@@ -717,6 +749,7 @@
     elements.abLoop.addEventListener("click", toggleAbLoop);
     elements.clearLoop.addEventListener("click", clearLoopPoints);
     elements.followArea.addEventListener("click", toggleFollowArea);
+    elements.captions.addEventListener("click", toggleCaptions);
     elements.saturation.addEventListener("input", applyPicture);
     elements.saturationReset.addEventListener(
       "click",
@@ -742,6 +775,10 @@
     clearTimeout(hideTimer);
     hideTimer = null;
     if (FD.detachFollow) FD.detachFollow();
+    if (FD.detachCaptions) FD.detachCaptions();
+    if (stopCaptionWatch) stopCaptionWatch();
+    stopCaptionWatch = null;
+    captionControl = null;
 
     video.removeEventListener("play", videoHandlers.onPlayPause);
     video.removeEventListener("pause", videoHandlers.onPlayPause);
@@ -774,6 +811,7 @@
     elements.abLoop.removeEventListener("click", toggleAbLoop);
     elements.clearLoop.removeEventListener("click", clearLoopPoints);
     elements.followArea.removeEventListener("click", toggleFollowArea);
+    elements.captions.removeEventListener("click", toggleCaptions);
     elements.saturation.removeEventListener("input", applyPicture);
     elements.saturationReset.removeEventListener(
       "click",

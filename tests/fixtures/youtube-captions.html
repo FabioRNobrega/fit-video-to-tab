@@ -1,0 +1,73 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>YouTube captions fixture</title>
+</head>
+<body>
+  <!-- The caption shape of YouTube's watch player (2026-12): captions are page
+       elements, not textTracks, inside #movie_player beside
+       .html5-video-container:
+       .ytp-caption-window-container > .caption-window > .caption-visual-line
+       > .ytp-caption-segment. YouTube creates the container the first time CC
+       turns on. The CC button (.ytp-subtitles-button) carries aria-pressed,
+       and is hidden on videos without captions. When the video is filled
+       (position: fixed), it paints over this layer, so the captions vanish
+       (youtubeCaptions.js / captionOverlay.js). Served at
+       https://www.youtube.com by the test. -->
+  <div id="movie_player" class="html5-video-player" style="position: relative; width: 640px; height: 360px">
+    <div class="html5-video-container">
+      <video class="video-stream html5-main-video" width="640" height="360"></video>
+    </div>
+    <div class="ytp-chrome-bottom" style="position: absolute; bottom: 0">
+      <button class="ytp-subtitles-button ytp-button" aria-pressed="false" title="Subtitles/closed captions (c)">CC</button>
+    </div>
+  </div>
+  <script>
+    // Lines of the current caption, one array per caption window.
+    let current = [["Hello", "world"], ["Second line"]];
+    const player = document.getElementById("movie_player");
+    const button = player.querySelector(".ytp-subtitles-button");
+
+    function render() {
+      let container = player.querySelector(".ytp-caption-window-container");
+      if (button.getAttribute("aria-pressed") !== "true") {
+        if (container) container.replaceChildren();
+        return;
+      }
+      if (!container) {
+        container = document.createElement("div");
+        container.className = "ytp-caption-window-container";
+        container.id = "ytp-caption-window-container";
+        player.appendChild(container);
+      }
+      const win = document.createElement("div");
+      win.className = "caption-window ytp-caption-window-bottom";
+      for (const words of current) {
+        const line = document.createElement("span");
+        line.className = "caption-visual-line";
+        for (const word of words) {
+          const segment = document.createElement("span");
+          segment.className = "ytp-caption-segment";
+          segment.textContent = word;
+          line.appendChild(segment);
+        }
+        win.appendChild(line);
+      }
+      container.replaceChildren(win);
+    }
+
+    button.addEventListener("click", () => {
+      button.setAttribute("aria-pressed", String(button.getAttribute("aria-pressed") !== "true"));
+      window.__ccClicks = (window.__ccClicks || 0) + 1;
+      render();
+    });
+    window.__setCaptions = (lines) => {
+      current = lines;
+      render();
+    };
+    // The `c` key in YouTube: changes CC without our button.
+    window.__pressC = () => button.click();
+  </script>
+</body>
+</html>

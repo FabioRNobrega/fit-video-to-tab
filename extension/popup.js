@@ -5,12 +5,21 @@
   const settings = FD.settings;
   const byId = (id) => document.getElementById(id);
   // Each slider's id is its setting's name; the value is what Reset restores.
-  const SLIDERS = { saturation: 100, brightness: 100, zoom: 100, playerOpacity: 75 };
-  // Custom color fields, and the preview variable each one sets.
+  const SLIDERS = {
+    saturation: 100,
+    brightness: 100,
+    zoom: 100,
+    captionBackgroundOpacity: 0,
+    captionSize: 100,
+  };
+  // Color fields: the preview and the variable each one sets.
   const COLORS = {
-    playerBackground: "--fd-background",
-    playerIcons: "--fd-icon",
-    playerBorder: "--fd-border",
+    playerBackground: ["player-preview", "--fd-background"],
+    playerIcons: ["player-preview", "--fd-icon"],
+    playerBorder: ["player-preview", "--fd-border"],
+    captionColor: ["caption-preview", "--fd-cc-color"],
+    captionOutline: ["caption-preview", "--fd-cc-outline"],
+    captionBackground: ["caption-preview", null],
   };
   const tabs = [...document.querySelectorAll('[role="tab"]')];
   const preview = byId("player-preview");
@@ -147,7 +156,7 @@
     byId("site-note").hidden = !!site;
     byId("start-muted").checked = current.startMuted;
     byId("show-follow-box").checked = current.showFollowBox;
-    for (const name of Object.keys(SLIDERS)) {
+    for (const name of [...Object.keys(SLIDERS), "playerOpacity"]) {
       byId(name).value = current[name];
       showLevel(name);
     }
@@ -188,15 +197,30 @@
   }
 
   settings.applyPlayerColors(preview);
+  settings.applyCaptionStyle(byId("caption-preview"));
   document.querySelectorAll('[name="player-theme"]').forEach((radio) =>
-    radio.addEventListener("change", () => settings.save({ playerTheme: radio.value }))
+    radio.addEventListener("change", () =>
+      settings.save({ playerTheme: radio.value, playerOpacity: settings.defaultOpacity(radio.value) })
+    )
+  );
+  // Opacity's default depends on the theme.
+  byId("playerOpacity").addEventListener("input", () => showLevel("playerOpacity"));
+  byId("playerOpacity").addEventListener("change", (e) =>
+    settings.save({ playerOpacity: Number(e.target.value) })
+  );
+  byId("playerOpacity-reset").addEventListener("click", () =>
+    settings.save({ playerOpacity: settings.defaultOpacity(settings.current.playerTheme) })
   );
   byId("playerOpacity").addEventListener("input", (e) =>
     preview.style.setProperty("--fd-opacity", e.target.value + "%")
   );
-  for (const [name, variable] of Object.entries(COLORS)) {
+  for (const [name, [previewId, variable]] of Object.entries(COLORS)) {
     const picker = byId(name + "-picker");
-    picker.addEventListener("input", () => preview.style.setProperty(variable, picker.value));
+    if (variable) {
+      picker.addEventListener("input", () =>
+        byId(previewId).style.setProperty(variable, picker.value)
+      );
+    }
     picker.addEventListener("change", () => {
       setInvalid(name, false);
       settings.save({ [name]: picker.value });

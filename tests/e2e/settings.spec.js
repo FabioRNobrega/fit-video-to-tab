@@ -183,3 +183,20 @@ test("player colors reach a filled video without a reload", async ({ page }) => 
   await expect(role(page, "fill")).toHaveCSS("color", "rgb(216, 172, 92)");
   await expect(role(page, "fill")).toHaveCSS("border", "1px solid rgb(185, 138, 46)");
 });
+
+test("caption settings have defaults and are kept within range", async ({ page }) => {
+  await open(page, {
+    captionColor: "yellow",
+    captionOutline: "#12AB34",
+    captionSize: 900,
+    captionBackgroundOpacity: -5,
+  });
+  const current = await page.evaluate(() => window.__fdExt.settings.ready.then(() => window.__fdExt.settings.current));
+  expect(current).toMatchObject({
+    captionColor: "#ffff00",
+    captionOutline: "#12ab34",
+    captionBackground: "#000000",
+    captionBackgroundOpacity: 0,
+    captionSize: 200,
+  });
+});

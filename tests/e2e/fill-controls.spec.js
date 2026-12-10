@@ -361,6 +361,7 @@ test("speed select has the expected presets and starts at 1x", async ({ page }) 
     { role: "ab-loop", label: "Loop between A and B" },
     { role: "clear-loop", label: "Clear loop points" },
     { role: "follow-area", label: "Follow Area" },
+    { role: "captions-toggle", label: "Turn captions on" },
     { role: "time-elapsed", label: null },
     { role: "time-duration", label: null },
     { role: "exit", label: "Exit fill mode" },

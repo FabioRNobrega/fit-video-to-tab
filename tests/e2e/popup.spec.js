@@ -189,3 +189,38 @@ test("player opacity stays between 30% and 100% and resets to 75%", async ({ pag
   await page.locator("#playerOpacity-reset").click();
   expect((await saved(page)).playerOpacity).toBe(75);
 });
+
+test("saves caption settings and shows them in the preview", async ({ page }) => {
+  await open(page);
+  await page.getByRole("tab", { name: "Player" }).click();
+  await expect(page.getByText("Captions work on YouTube only for now.")).toBeVisible();
+  await expect(page.locator("#captionColor")).toHaveValue("#FFFF00");
+  await expect(page.locator("#caption-preview span")).toHaveCSS("color", "rgb(255, 255, 0)");
+  await expect(page.locator("#caption-preview span")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+
+  await page.locator("#captionColor").fill("#00FF00");
+  await page.locator("#captionSize").focus();
+  await page.keyboard.press("End");
+  await expect(page.locator("#captionSize-value")).toHaveText("200%");
+  expect(await saved(page)).toMatchObject({ captionColor: "#00ff00", captionSize: 200 });
+  await expect(page.locator("#caption-preview span")).toHaveCSS("color", "rgb(0, 255, 0)");
+
+  await page.locator("#captionSize-reset").click();
+  expect((await saved(page)).captionSize).toBe(100);
+});
+
+test("each player theme has its own default opacity", async ({ page }) => {
+  await openPlayerTab(page);
+  await page.getByRole("radio", { name: "Perene" }).check();
+  expect(await saved(page)).toMatchObject({ playerTheme: "perene", playerOpacity: 85 });
+  await expect(page.locator("#playerOpacity-value")).toHaveText("85%");
+
+  await page.locator("#playerOpacity").focus();
+  await page.keyboard.press("Home");
+  expect((await saved(page)).playerOpacity).toBe(30);
+  await page.locator("#playerOpacity-reset").click();
+  expect((await saved(page)).playerOpacity).toBe(85);
+
+  await page.getByRole("radio", { name: "Black & white" }).check();
+  expect((await saved(page)).playerOpacity).toBe(75);
+});
